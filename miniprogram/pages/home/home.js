@@ -1076,7 +1076,8 @@ Page({
       this.setData({ syncFailed: false });
     }
     // 无新增云端拉取数据时不触发重绘，避免进首页约 1 秒后闪屏刷新
-    if (result && typeof result.pulled === 'number' && result.pulled === 0) {
+    const pulled = result && (typeof result.pulledCount === 'number' ? result.pulledCount : result.pulled);
+    if (pulled === 0) {
       return;
     }
     console.log('同步拉取到新数据，静默刷新首页');

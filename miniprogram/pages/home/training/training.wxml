@@ -101,9 +101,9 @@
 
   <!-- 主训练区域：热身组与正式组双 Tab 平级切换 -->
   <view hidden="{{!currentExercise || freeAllDone}}" class="training-main">
-    <!-- 动作头部区块：缩略图 + 动作名/肌群/要领 + 更多操作 -->
+    <!-- 动作头部单行区块：静态缩略图 + 动作名/肌群 + 右侧要领与更多 -->
     <view class="exercise-header">
-      <view class="exercise-head-thumb" bindtap="onViewCurrentExerciseDetail">
+      <view class="exercise-head-thumb">
         <image
           wx:if="{{currentExercise.thumb_url && !thumbErrorMap[currentExercise.exercise_id]}}"
           class="exercise-head-thumb-img"
@@ -113,20 +113,19 @@
           data-exercise-id="{{currentExercise.exercise_id}}"
         />
         <view wx:else class="ex-thumb-placeholder exercise-head-placeholder"></view>
-        <view wx:if="{{currentExercise.gif_url}}" class="ex-thumb-play"></view>
       </view>
-      <view class="exercise-head-main">
-        <text class="exercise-head-title" bindtap="onViewCurrentExerciseDetail">{{currentExercise.name}}</text>
-        <view class="exercise-tags">
-          <view class="tag tag-primary">{{currentExercise.muscle_group}}</view>
-          <view class="exercise-guide-btn" bindtap="onViewCurrentExerciseDetail">
-            <text class="exercise-guide-icon">i</text>
-            <text class="exercise-guide-text">要领·历史</text>
-          </view>
+      <view class="exercise-head-left">
+        <text class="exercise-head-title">{{currentExercise.name}}</text>
+        <view class="tag tag-primary exercise-head-tag">{{currentExercise.muscle_group}}</view>
+      </view>
+      <view class="exercise-head-right">
+        <view class="exercise-guide-btn" bindtap="onViewCurrentExerciseDetail">
+          <text class="exercise-guide-icon">i</text>
+          <text class="exercise-guide-text">要领·历史</text>
         </view>
-      </view>
-      <view class="exercise-more-btn" bindtap="onOpenCurrentExerciseActions">
-        <view class="exercise-more-icon"></view>
+        <view class="exercise-more-btn" bindtap="onOpenCurrentExerciseActions">
+          <view class="exercise-more-icon"></view>
+        </view>
       </view>
     </view>
 

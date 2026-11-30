@@ -1116,15 +1116,14 @@
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 20rpx;
-  margin-bottom: 18rpx;
+  gap: 14rpx;
+  margin-bottom: 16rpx;
 }
 
 .exercise-head-thumb {
-  position: relative;
-  width: 92rpx;
-  height: 92rpx;
-  border-radius: 18rpx;
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 14rpx;
   background: #F7F8FA;
   border: 1rpx solid #EFEFEF;
   overflow: hidden;
@@ -1135,50 +1134,55 @@
   box-sizing: border-box;
 }
 
-.exercise-head-thumb:active {
-  opacity: 0.85;
-}
-
 .exercise-head-thumb-img {
   width: 100%;
   height: 100%;
 }
 
 .exercise-head-placeholder {
-  width: 52rpx;
-  height: 52rpx;
+  width: 40rpx;
+  height: 40rpx;
 }
 
-.exercise-head-main {
+.exercise-head-left {
   flex: 1;
   min-width: 0;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 10rpx;
 }
 
 .exercise-head-title {
-  font-size: 32rpx;
+  font-size: 30rpx;
   font-weight: 700;
   color: #1A1A1A;
   line-height: 1.25;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.exercise-tags {
+.exercise-head-tag {
+  height: 40rpx;
+  padding: 0 14rpx;
+  font-size: 20rpx;
+  flex-shrink: 0;
+}
+
+.exercise-head-right {
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  gap: 6rpx;
+  flex-shrink: 0;
 }
 
 .exercise-more-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 64rpx;
-  height: 64rpx;
+  width: 56rpx;
+  height: 56rpx;
   border-radius: 50%;
   background: transparent;
   flex-shrink: 0;

@@ -50,9 +50,22 @@ Page({
     completedExerciseCount: 0,
     exerciseStatusList: [],
 
-    // 临时替换
+    // 临时替换（优先同发力模式推荐 + 全动作库搜索筛选兜底）
     showReplaceModal: false,
     alternativeExercises: [],
+    replaceTargetIndex: -1,
+    replaceTargetName: '',
+    replaceSearch: '',
+    selectedReplaceMuscle: '全部',
+    filteredReplaceExercises: [],
+
+    // 左滑按钮配置与长按快捷操作抽屉
+    deleteSlideButtons: [{ type: 'warn', text: '删除' }],
+    drawerSlideButtons: [{ text: '替换' }, { type: 'warn', text: '移除' }],
+    showExerciseActionModal: false,
+    exerciseActionIndex: -1,
+    exerciseActionTitle: '',
+    exerciseActionDesc: '',
 
     // 组备注
     setNote: '',
@@ -670,6 +683,10 @@ Page({
     this._syncWarmupSets(warmupSets);
   },
 
+  onWarmupSlideTap(e) {
+    this.onDeleteWarmupSet(e);
+  },
+
   onDeleteWarmupSet(e) {
     const idx = Number(e.currentTarget.dataset.index);
     const warmupSets = [...this.data.warmupSets];
@@ -866,6 +883,10 @@ Page({
 
     this.setData({ exercises: nextExercises, freeAllDone: false });
     this.setCurrentExercise();
+  },
+
+  onFormalSlideTap(e) {
+    this.onDeleteFormalSet(e);
   },
 
   onDeleteFormalSet(e) {
@@ -1595,72 +1616,156 @@ Page({
   },
 
   /**
-   * 显示动作替换选择
+   * 显示当前动作替换选择
    */
   onReplaceExercise() {
-    const { currentExercise } = this.data;
+    this._openReplaceModalForIndex(this.data.currentExerciseIndex);
+  },
 
-    // 空值检查
-    if (!currentExercise) {
+  /**
+   * 打开指定索引动作的替换抽屉（同发力模式推荐 + 全动作库搜索筛选兜底）
+   */
+  _openReplaceModalForIndex(targetIndex) {
+    const { exercises, isResting } = this.data;
+    if (isResting) {
+      UI.showToast({ message: '休息中无法替换动作', icon: 'warning', context: this });
+      return;
+    }
+    const target = exercises[targetIndex];
+    if (!target) {
       UI.showError('数据异常', this);
       return;
     }
-
-    // 获取替代动作
-    const alternatives = currentExercise.alternatives || [];
-    const alternativeExercises = alternatives.map(altId => {
-      return findOne('exercises', { id: altId });
-    }).filter(Boolean);
+    const detail = findOne('exercises', { id: target.exercise_id }) || target;
+    const altIds = Array.isArray(detail.alternatives) ? detail.alternatives : [];
+    const alternativeExercises = altIds
+      .map(altId => findOne('exercises', { id: altId }))
+      .filter(ex => ex && ex.id !== target.exercise_id);
+    const preferredMuscle = detail.muscle_group || target.muscle_group || '';
+    const filteredReplaceExercises = this._filterReplaceExercises('', '全部', target.exercise_id, preferredMuscle);
 
     this.setData({
       showReplaceModal: true,
-      alternativeExercises
+      replaceTargetIndex: targetIndex,
+      replaceTargetName: target.exercise_name || target.name || '',
+      replaceSearch: '',
+      selectedReplaceMuscle: '全部',
+      alternativeExercises,
+      filteredReplaceExercises,
+      playingExerciseId: ''
+    });
+  },
+
+  _filterReplaceExercises(keyword, muscle, excludeId = '', preferredMuscle = '') {
+    const allExercises = getCollection('exercises') || [];
+    const kw = (keyword || '').trim().toLowerCase();
+    const list = allExercises.filter(ex => {
+      if (!ex || (excludeId && ex.id === excludeId)) return false;
+      const matchMuscle = !muscle || muscle === '全部'
+        ? true
+        : (muscle === '自定义' ? ex.is_system === false : ex.muscle_group === muscle);
+      const matchKw = !kw ||
+        (ex.name && ex.name.toLowerCase().includes(kw)) ||
+        (ex.name_en && ex.name_en.toLowerCase().includes(kw)) ||
+        (ex.aliases && ex.aliases.toLowerCase().includes(kw)) ||
+        (ex.sub_muscle && ex.sub_muscle.toLowerCase().includes(kw)) ||
+        (ex.equipment && ex.equipment.toLowerCase().includes(kw)) ||
+        (ex.muscle_group && ex.muscle_group.toLowerCase().includes(kw));
+      return matchMuscle && matchKw;
+    });
+    if (preferredMuscle && (!muscle || muscle === '全部') && !kw) {
+      list.sort((a, b) => {
+        const aSame = a.muscle_group === preferredMuscle ? 0 : 1;
+        const bSame = b.muscle_group === preferredMuscle ? 0 : 1;
+        return aSame - bSame;
+      });
+    }
+    return list;
+  },
+
+  onReplaceSearch(e) {
+    const raw = e.detail.value || '';
+    const target = this.data.exercises[this.data.replaceTargetIndex];
+    const excludeId = target ? target.exercise_id : '';
+    const preferredMuscle = target ? target.muscle_group : '';
+    const filteredReplaceExercises = this._filterReplaceExercises(raw, this.data.selectedReplaceMuscle, excludeId, preferredMuscle);
+    this.setData({
+      replaceSearch: raw,
+      filteredReplaceExercises
+    });
+  },
+
+  onSelectReplaceMuscle(e) {
+    const muscle = e.currentTarget.dataset.muscle || '全部';
+    const target = this.data.exercises[this.data.replaceTargetIndex];
+    const excludeId = target ? target.exercise_id : '';
+    const preferredMuscle = target ? target.muscle_group : '';
+    const filteredReplaceExercises = this._filterReplaceExercises(this.data.replaceSearch, muscle, excludeId, preferredMuscle);
+    this.setData({
+      selectedReplaceMuscle: muscle,
+      filteredReplaceExercises
     });
   },
 
   /**
-   * 选择替代动作
+   * 选择替代动作（支持替换任意索引动作并持久化到会话）
    */
   onSelectAlternative(e) {
     const { exerciseId } = e.currentTarget.dataset;
     const exercise = findOne('exercises', { id: exerciseId });
+    const { exercises, currentExerciseIndex, replaceTargetIndex, session } = this.data;
+    const targetIdx = replaceTargetIndex >= 0 ? replaceTargetIndex : currentExerciseIndex;
 
-    if (exercise) {
-      const { currentExercise, exercises, currentExerciseIndex } = this.data;
+    if (!exercise || !exercises[targetIdx]) return;
 
-      // 标记为替代动作
-      exercises[currentExerciseIndex] = {
-        ...currentExercise,
-        exercise_id: exercise.id,
-        name: exercise.name,
-        is_alternative: true,
-        original_exercise_id: currentExercise.exercise_id
-      };
+    const nextExercises = exercises.map((ex, i) => i === targetIdx ? {
+      ...ex,
+      exercise_id: exercise.id,
+      exercise_name: exercise.name,
+      name: exercise.name,
+      muscle_group: exercise.muscle_group || ex.muscle_group || '其他',
+      is_alternative: true,
+      original_exercise_id: ex.original_exercise_id || ex.exercise_id
+    } : ex);
 
-      this.setData({
-        exercises,
-        currentExercise: exercises[currentExerciseIndex],
-        showReplaceModal: false
-      });
-
-      UI.showToast({
-        message: '已替换为' + exercise.name,
-        icon: 'check-circle',
-        context: this
+    if (session) {
+      update('sessions', session.id, {
+        pending_exercises: nextExercises,
+        updated_at: Date.now()
       });
     }
+
+    this.setData({
+      exercises: nextExercises,
+      showReplaceModal: false,
+      replaceTargetIndex: -1,
+      playingExerciseId: ''
+    });
+
+    if (targetIdx === currentExerciseIndex) {
+      this.setCurrentExercise();
+    } else {
+      this.calculateOverallProgress();
+    }
+
+    UI.showToast({
+      message: '已替换为 ' + exercise.name,
+      icon: 'check-circle',
+      context: this
+    });
   },
 
   /**
    * 取消替换
    */
   onCancelReplace() {
-    this.setData({ showReplaceModal: false });
+    this.setData({
+      showReplaceModal: false,
+      replaceTargetIndex: -1,
+      playingExerciseId: ''
+    });
   },
 
-  /**
-   * 跳过动作
-   */
   /**
    * 移除当前动作
    */
@@ -1669,12 +1774,48 @@ Page({
   },
 
   /**
-   * 长按顶部动作卡片快捷移除
+   * 长按顶部横向动作胶囊弹出操作菜单（替换 / 移除）
    */
   onLongPressExercise(e) {
     const idx = Number(e.currentTarget.dataset.index);
     if (Number.isNaN(idx)) return;
-    this._removeExerciseAt(idx);
+    if (this.data.isResting) {
+      UI.showToast({ message: '休息中无法操作动作', icon: 'warning', context: this });
+      return;
+    }
+    const target = this.data.exercises[idx];
+    if (!target) return;
+    const doneCount = target.completed_sets || 0;
+    const totalSets = target.target_sets || 3;
+    this.setData({
+      showExerciseActionModal: true,
+      exerciseActionIndex: idx,
+      exerciseActionTitle: target.exercise_name || target.name || '操作动作',
+      exerciseActionDesc: doneCount > 0 ? ('已完成 ' + doneCount + '/' + totalSets + ' 组，可替换或移除') : ('计划 ' + totalSets + ' 组，可替换或移除')
+    });
+  },
+
+  onCloseExerciseActionModal() {
+    this.setData({
+      showExerciseActionModal: false,
+      exerciseActionIndex: -1
+    });
+  },
+
+  onReplaceFromActionModal() {
+    const idx = this.data.exerciseActionIndex;
+    this.setData({ showExerciseActionModal: false, exerciseActionIndex: -1 });
+    if (idx >= 0) {
+      this._openReplaceModalForIndex(idx);
+    }
+  },
+
+  onRemoveFromActionModal() {
+    const idx = this.data.exerciseActionIndex;
+    this.setData({ showExerciseActionModal: false, exerciseActionIndex: -1 });
+    if (idx >= 0) {
+      this._removeExerciseAt(idx);
+    }
   },
 
   /**
@@ -2375,6 +2516,25 @@ Page({
   onSelectExerciseFromDrawer(e) {
     this.setData({ showExerciseListModal: false });
     this.onTapExercise(e);
+  },
+
+  onReplaceExerciseFromDrawer(e) {
+    const idx = Number(e.currentTarget.dataset.index);
+    if (Number.isNaN(idx)) return;
+    this.setData({ showExerciseListModal: false });
+    this._openReplaceModalForIndex(idx);
+  },
+
+  onDrawerSlideTap(e) {
+    const idx = Number(e.currentTarget.dataset.index);
+    const btnIdx = e.detail ? e.detail.index : -1;
+    if (Number.isNaN(idx)) return;
+    if (btnIdx === 0) {
+      this.setData({ showExerciseListModal: false });
+      this._openReplaceModalForIndex(idx);
+    } else if (btnIdx === 1) {
+      this._removeExerciseAt(idx);
+    }
   },
 
   onRemoveExerciseFromDrawer(e) {

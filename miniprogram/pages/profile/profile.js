@@ -22,6 +22,7 @@ Page({
 
     // 目标设定
     goals: [],
+    goalSlideButtons: [{ type: 'warn', text: '删除' }],
     showGoalModal: false,
     goalPickerMode: false,
     goalExercises: [],
@@ -465,6 +466,10 @@ Page({
     wx.showToast({ title: '目标已添加', icon: 'success' });
     this.loadGoals();
     this._triggerSilentSync();
+  },
+
+  onGoalSlideTap(e) {
+    this.onDeleteGoal(e);
   },
 
   /**

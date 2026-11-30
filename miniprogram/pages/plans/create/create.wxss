@@ -380,14 +380,20 @@
   border-radius: 9999rpx;
 }
 
+.exercise-slide-wrap {
+  border-radius: 24rpx;
+  overflow: hidden;
+  margin-bottom: 16rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.03);
+}
+
 /* 动作卡片 — 纯白无边框 + 轻灰凹槽参数框 */
 .exercise-card {
   background: #FFFFFF;
   border: none;
-  border-radius: 24rpx;
-  margin-bottom: 16rpx;
+  border-radius: 0;
+  margin-bottom: 0;
   padding: 24rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.03);
 }
 
 .exercise-card-header {

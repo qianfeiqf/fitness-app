@@ -140,44 +140,41 @@
       <!-- 热身组平铺列表 -->
       <block wx:if="{{activeStage === 'warmup'}}">
         <view class="warmup-list">
-          <view
-            wx:for="{{warmupSets}}"
-            wx:key="index"
-            class="warmup-item {{item.completed ? 'completed' : ''}} {{index === currentWarmupIndex ? 'current' : ''}}"
-          >
-            <view class="warmup-check" data-index="{{index}}" bindtap="onToggleWarmupSet">
-              <text wx:if="{{item.completed}}" class="warmup-check-icon">✓</text>
-              <text wx:else class="warmup-check-num">{{index + 1}}</text>
-            </view>
-            <view class="warmup-info">
-              <input
-                type="digit"
-                class="warmup-input"
-                value="{{item.weight}}"
-                data-index="{{index}}"
-                bindinput="onWarmupWeightInput"
-                bindblur="onWarmupInputBlur"
-              />
-              <text class="warmup-unit">kg</text>
-              <text class="warmup-sep">×</text>
-              <input
-                type="number"
-                class="warmup-input warmup-input-sm"
-                value="{{item.reps}}"
-                data-index="{{index}}"
-                bindinput="onWarmupRepsInput"
-                bindblur="onWarmupInputBlur"
-              />
-              <text class="warmup-unit">次</text>
-            </view>
-            <view
-              wx:if="{{warmupSets.length > 1}}"
-              class="warmup-delete-btn"
+          <view wx:for="{{warmupSets}}" wx:key="index" class="set-slide-wrap">
+            <mp-slideview
+              buttons="{{deleteSlideButtons}}"
+              disable="{{warmupSets.length <= 1}}"
               data-index="{{index}}"
-              bindtap="onDeleteWarmupSet"
+              bindbuttontap="onWarmupSlideTap"
             >
-              <text>×</text>
-            </view>
+              <view class="warmup-item {{item.completed ? 'completed' : ''}} {{index === currentWarmupIndex ? 'current' : ''}}">
+                <view class="warmup-check" data-index="{{index}}" bindtap="onToggleWarmupSet">
+                  <text wx:if="{{item.completed}}" class="warmup-check-icon">✓</text>
+                  <text wx:else class="warmup-check-num">{{index + 1}}</text>
+                </view>
+                <view class="warmup-info">
+                  <input
+                    type="digit"
+                    class="warmup-input"
+                    value="{{item.weight}}"
+                    data-index="{{index}}"
+                    bindinput="onWarmupWeightInput"
+                    bindblur="onWarmupInputBlur"
+                  />
+                  <text class="warmup-unit">kg</text>
+                  <text class="warmup-sep">×</text>
+                  <input
+                    type="number"
+                    class="warmup-input warmup-input-sm"
+                    value="{{item.reps}}"
+                    data-index="{{index}}"
+                    bindinput="onWarmupRepsInput"
+                    bindblur="onWarmupInputBlur"
+                  />
+                  <text class="warmup-unit">次</text>
+                </view>
+              </view>
+            </mp-slideview>
           </view>
         </view>
 
@@ -189,44 +186,41 @@
       <!-- 正式组平铺列表 -->
       <block wx:else>
         <view class="formal-list">
-          <view
-            wx:for="{{formalSets}}"
-            wx:key="index"
-            class="formal-item {{item.completed ? 'completed' : ''}} {{index === currentSetIndex ? 'current' : ''}}"
-          >
-            <view class="formal-check" data-index="{{index}}" bindtap="onToggleFormalSet">
-              <text wx:if="{{item.completed}}" class="formal-check-icon">✓</text>
-              <text wx:else class="formal-check-num">{{index + 1}}</text>
-            </view>
-            <view class="warmup-info">
-              <input
-                type="digit"
-                class="warmup-input"
-                value="{{item.weight}}"
-                data-index="{{index}}"
-                bindinput="onFormalWeightInput"
-                bindblur="onFormalInputBlur"
-              />
-              <text class="warmup-unit">kg</text>
-              <text class="warmup-sep">×</text>
-              <input
-                type="number"
-                class="warmup-input warmup-input-sm"
-                value="{{item.reps}}"
-                data-index="{{index}}"
-                bindinput="onFormalRepsInput"
-                bindblur="onFormalInputBlur"
-              />
-              <text class="warmup-unit">次</text>
-            </view>
-            <view
-              wx:if="{{formalSets.length > 1}}"
-              class="warmup-delete-btn"
+          <view wx:for="{{formalSets}}" wx:key="index" class="set-slide-wrap">
+            <mp-slideview
+              buttons="{{deleteSlideButtons}}"
+              disable="{{formalSets.length <= 1}}"
               data-index="{{index}}"
-              bindtap="onDeleteFormalSet"
+              bindbuttontap="onFormalSlideTap"
             >
-              <text>×</text>
-            </view>
+              <view class="formal-item {{item.completed ? 'completed' : ''}} {{index === currentSetIndex ? 'current' : ''}}">
+                <view class="formal-check" data-index="{{index}}" bindtap="onToggleFormalSet">
+                  <text wx:if="{{item.completed}}" class="formal-check-icon">✓</text>
+                  <text wx:else class="formal-check-num">{{index + 1}}</text>
+                </view>
+                <view class="warmup-info">
+                  <input
+                    type="digit"
+                    class="warmup-input"
+                    value="{{item.weight}}"
+                    data-index="{{index}}"
+                    bindinput="onFormalWeightInput"
+                    bindblur="onFormalInputBlur"
+                  />
+                  <text class="warmup-unit">kg</text>
+                  <text class="warmup-sep">×</text>
+                  <input
+                    type="number"
+                    class="warmup-input warmup-input-sm"
+                    value="{{item.reps}}"
+                    data-index="{{index}}"
+                    bindinput="onFormalRepsInput"
+                    bindblur="onFormalInputBlur"
+                  />
+                  <text class="warmup-unit">次</text>
+                </view>
+              </view>
+            </mp-slideview>
           </view>
         </view>
 
@@ -343,6 +337,28 @@
     </view>
   </modal-sheet>
 
+  <!-- 长按动作快捷操作抽屉（替换 / 移除） -->
+  <modal-sheet
+    visible="{{showExerciseActionModal}}"
+    title="{{exerciseActionTitle}}"
+    description="{{exerciseActionDesc}}"
+    showConfirm="{{false}}"
+    showCancel="{{false}}"
+    bind:close="onCloseExerciseActionModal"
+  >
+    <view class="confirm-sheet-actions">
+      <view class="confirm-sheet-btn primary" bindtap="onReplaceFromActionModal">
+        <text>替换动作</text>
+      </view>
+      <view class="confirm-sheet-btn danger-ghost" bindtap="onRemoveFromActionModal">
+        <text>移除动作</text>
+      </view>
+      <view class="confirm-sheet-btn cancel" bindtap="onCloseExerciseActionModal">
+        <text>取消</text>
+      </view>
+    </view>
+  </modal-sheet>
+
   <!-- 完成训练确认抽屉（三层视觉权重：主保存 / 次继续 / 弱放弃） -->
   <modal-sheet
     visible="{{showFinishModal}}"
@@ -369,7 +385,7 @@
   <modal-sheet
     visible="{{showExerciseListModal}}"
     title="本次训练动作"
-    description="点击动作快速切换"
+    description="点击切换动作 · 左滑或点右侧可替换/移除"
     confirmText="+ 添加动作"
     cancelText="关闭"
     bind:confirm="onAddExerciseFromList"
@@ -377,24 +393,33 @@
     bind:close="onCloseExerciseListModal"
   >
     <scroll-view scroll-y class="exercise-drawer-list">
-      <view
-        wx:for="{{exercises}}"
-        wx:key="index"
-        class="exercise-drawer-item {{index === currentExerciseIndex ? 'current' : ''}} {{item.completed_sets >= item.target_sets ? 'completed' : ''}}"
-        bindtap="onSelectExerciseFromDrawer"
-        data-index="{{index}}"
-      >
-        <view class="drawer-item-index">{{index + 1}}</view>
-        <view class="drawer-item-info">
-          <text class="drawer-item-name">{{item.exercise_name || item.name}}</text>
-          <text class="drawer-item-meta">{{item.completed_sets || 0}}/{{item.target_sets || 0}} 组{{item.skipped ? ' · 已跳过' : (item.completed_sets >= item.target_sets ? ' · 已完成' : '')}}</text>
-        </view>
-        <view class="drawer-item-actions">
-          <text wx:if="{{index === currentExerciseIndex}}" class="drawer-current-tag">当前</text>
-          <view class="drawer-remove-btn" catchtap="onRemoveExerciseFromDrawer" data-index="{{index}}">
-            <mp-icon icon="delete" color="#999999" size="{{16}}" />
+      <view wx:for="{{exercises}}" wx:key="index" class="drawer-slide-wrap">
+        <mp-slideview
+          buttons="{{drawerSlideButtons}}"
+          data-index="{{index}}"
+          bindbuttontap="onDrawerSlideTap"
+        >
+          <view
+            class="exercise-drawer-item {{index === currentExerciseIndex ? 'current' : ''}} {{item.completed_sets >= item.target_sets ? 'completed' : ''}}"
+            bindtap="onSelectExerciseFromDrawer"
+            data-index="{{index}}"
+          >
+            <view class="drawer-item-index">{{index + 1}}</view>
+            <view class="drawer-item-info">
+              <text class="drawer-item-name">{{item.exercise_name || item.name}}</text>
+              <text class="drawer-item-meta">{{item.completed_sets || 0}}/{{item.target_sets || 0}} 组{{item.skipped ? ' · 已跳过' : (item.completed_sets >= item.target_sets ? ' · 已完成' : '')}}</text>
+            </view>
+            <view class="drawer-item-actions">
+              <text wx:if="{{index === currentExerciseIndex}}" class="drawer-current-tag">当前</text>
+              <view class="drawer-replace-btn" catchtap="onReplaceExerciseFromDrawer" data-index="{{index}}">
+                <text>替换</text>
+              </view>
+              <view class="drawer-remove-btn" catchtap="onRemoveExerciseFromDrawer" data-index="{{index}}">
+                <mp-icon icon="delete" color="#999999" size="{{16}}" />
+              </view>
+            </view>
           </view>
-        </view>
+        </mp-slideview>
       </view>
     </scroll-view>
   </modal-sheet>
@@ -597,19 +622,87 @@
     </block>
   </modal-sheet>
 
-  <!-- 动作替换弹窗 -->
+  <!-- 动作替换弹窗（优先推荐同发力模式替代，下方支持全动作库搜索与肌群筛选兜底） -->
   <modal-sheet
     visible="{{showReplaceModal}}"
-    title="替换动作"
-    description="选择同发力模式的替代动作"
+    tall="{{true}}"
+    title="{{replaceTargetName ? ('替换「' + replaceTargetName + '」') : '替换动作'}}"
+    description="优先推荐同发力模式替代，也可在全动作库中搜索"
     showConfirm="{{false}}"
     cancelText="取消"
     bind:cancel="onCancelReplace"
     bind:close="onCancelReplace"
   >
-    <view class="alternative-list">
+    <view class="add-exercise-search">
+      <input
+        class="add-search-input"
+        type="text"
+        placeholder="搜索替换动作（中英文/别名/器械）..."
+        value="{{replaceSearch}}"
+        bindinput="onReplaceSearch"
+      />
+    </view>
+    <scroll-view scroll-x class="add-muscle-scroll" show-scrollbar="{{false}}">
+      <view class="add-muscle-list">
+        <view
+          wx:for="{{addMuscleGroups}}"
+          wx:key="*this"
+          class="add-muscle-chip {{selectedReplaceMuscle === item ? 'active' : ''}}"
+          bindtap="onSelectReplaceMuscle"
+          data-muscle="{{item}}"
+        >{{item}}</view>
+      </view>
+    </scroll-view>
+    <scroll-view scroll-y class="add-exercise-list">
+      <block wx:if="{{alternativeExercises.length > 0 && !replaceSearch && selectedReplaceMuscle === '全部'}}">
+        <view class="replace-section-title">推荐替代（同发力模式）</view>
+        <view
+          wx:for="{{alternativeExercises}}"
+          wx:key="id"
+          class="alternative-item"
+          bindtap="onSelectAlternative"
+          data-exercise-id="{{item.id}}"
+        >
+          <view
+            class="ex-thumb-box {{playingExerciseId === item.id ? 'playing' : ''}}"
+            catchtap="onTogglePreviewGif"
+            data-exercise-id="{{item.id}}"
+          >
+            <image
+              wx:if="{{playingExerciseId === item.id && item.gif_url}}"
+              class="ex-thumb-img"
+              src="{{item.gif_url}}"
+              mode="aspectFit"
+            />
+            <image
+              wx:elif="{{item.thumb_url && !thumbErrorMap[item.id]}}"
+              class="ex-thumb-img"
+              src="{{item.thumb_url}}"
+              mode="aspectFit"
+              lazy-load="{{true}}"
+              binderror="onThumbError"
+              data-exercise-id="{{item.id}}"
+            />
+            <view wx:else class="ex-thumb-placeholder"></view>
+            <view wx:if="{{playingExerciseId === item.id && item.gif_url}}" class="ex-thumb-live-dot"></view>
+            <view wx:elif="{{item.gif_url}}" class="ex-thumb-play"></view>
+          </view>
+          <view class="alt-info">
+            <text class="alt-name">{{item.name}}</text>
+            <text class="alt-muscle">{{item.muscle_group}}{{item.equipment ? ' · ' + item.equipment : ''}}</text>
+          </view>
+          <view class="alt-right-actions">
+            <view wx:if="{{item.description}}" class="exercise-info-btn" catchtap="onViewExerciseDetail" data-exercise-id="{{item.id}}">
+              <text class="exercise-info-icon">i</text>
+            </view>
+            <text class="alt-arrow">›</text>
+          </view>
+        </view>
+      </block>
+
+      <view class="replace-section-title">{{replaceSearch || selectedReplaceMuscle !== '全部' ? '筛选结果' : '全部动作库'}}</view>
       <view
-        wx:for="{{alternativeExercises}}"
+        wx:for="{{filteredReplaceExercises}}"
         wx:key="id"
         class="alternative-item"
         bindtap="onSelectAlternative"
@@ -641,7 +734,7 @@
         </view>
         <view class="alt-info">
           <text class="alt-name">{{item.name}}</text>
-          <text class="alt-muscle">{{item.muscle_group}}{{item.equipment ? ' · ' + item.equipment : ''}}</text>
+          <text class="alt-muscle">{{item.sub_muscle || item.muscle_group}}{{item.equipment ? ' · ' + item.equipment : ''}}</text>
         </view>
         <view class="alt-right-actions">
           <view wx:if="{{item.description}}" class="exercise-info-btn" catchtap="onViewExerciseDetail" data-exercise-id="{{item.id}}">
@@ -650,7 +743,10 @@
           <text class="alt-arrow">›</text>
         </view>
       </view>
-    </view>
+      <view wx:if="{{filteredReplaceExercises.length === 0}}" class="replace-empty">
+        <text>未找到匹配动作</text>
+      </view>
+    </scroll-view>
   </modal-sheet>
 
   <!-- 动作要领与动图半屏抽屉（z-index: 1200，可叠加在添加/替换抽屉之上） -->

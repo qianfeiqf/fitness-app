@@ -35,7 +35,8 @@ Page({
     selectedDaysDisplay: [],
     planExercises: [],
     showExerciseGuide: false,
-    guideExercise: null
+    guideExercise: null,
+    deleteSlideButtons: [{ type: 'warn', text: '删除' }]
   },
 
   onLoad(options) {
@@ -393,6 +394,10 @@ Page({
       showExerciseGuide: false,
       guideExercise: null
     });
+  },
+
+  onExerciseSlideTap(e) {
+    this.onRemoveExercise(e);
   },
 
   onRemoveExercise(e) {

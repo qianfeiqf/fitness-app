@@ -88,25 +88,32 @@
       </view>
 
       <view wx:else class="goals-list">
-        <view wx:for="{{goals}}" wx:key="id" class="goal-item">
-          <view class="goal-info">
-            <text class="goal-name">{{item.exercise_name}}</text>
-            <view class="goal-target">
-              <text class="goal-current">{{item.current_1rm}}kg</text>
-              <text class="goal-arrow"> → </text>
-              <text class="goal-dest">{{item.target_weight}}kg</text>
+        <view wx:for="{{goals}}" wx:key="id" class="goal-slide-wrap">
+          <mp-slideview
+            buttons="{{goalSlideButtons}}"
+            data-id="{{item.id}}"
+            bindbuttontap="onGoalSlideTap"
+          >
+            <view class="goal-item">
+              <view class="goal-info">
+                <text class="goal-name">{{item.exercise_name}}</text>
+                <view class="goal-target">
+                  <text class="goal-current">{{item.current_1rm}}kg</text>
+                  <text class="goal-arrow"> → </text>
+                  <text class="goal-dest">{{item.target_weight}}kg</text>
+                </view>
+              </view>
+              <view class="goal-progress">
+                <view class="progress-track">
+                  <view class="progress-fill" style="{{item.progressStyle}}"></view>
+                </view>
+                <text class="progress-text">{{item.progress}}%</text>
+              </view>
+              <view wx:if="{{item.deadline}}" class="goal-deadline">
+                截止日期: {{item.deadline}}
+              </view>
             </view>
-          </view>
-          <view class="goal-progress">
-            <view class="progress-track">
-              <view class="progress-fill" style="{{item.progressStyle}}"></view>
-            </view>
-            <text class="progress-text">{{item.progress}}%</text>
-            <view class="goal-delete" catchtap="onDeleteGoal" data-id="{{item.id}}"><mp-icon icon="close" color="#999999" size="{{14}}" /></view>
-          </view>
-          <view wx:if="{{item.deadline}}" class="goal-deadline">
-            截止日期: {{item.deadline}}
-          </view>
+          </mp-slideview>
         </view>
       </view>
     </view>

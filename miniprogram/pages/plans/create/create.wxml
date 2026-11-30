@@ -77,40 +77,49 @@
             <text class="day-ex-count">{{item.exercises.length}} 个动作</text>
           </view>
 
-          <!-- 动作列表 -->
-          <view wx:for="{{item.exercises}}" wx:for-item="ex" wx:for-index="exIdx" wx:key="exIdx" class="exercise-card">
-            <view class="exercise-card-header">
-              <view class="exercise-card-name-wrap" bindtap="onViewExerciseGuide" data-exercise-id="{{ex.id}}">
-                <text class="exercise-card-name">{{ex.name}}</text>
-                <view class="exercise-info-btn">
-                  <text class="exercise-info-icon">i</text>
+          <!-- 动作列表（支持左滑删除） -->
+          <view wx:for="{{item.exercises}}" wx:for-item="ex" wx:for-index="exIdx" wx:key="exIdx" class="exercise-slide-wrap">
+            <mp-slideview
+              buttons="{{deleteSlideButtons}}"
+              data-slot-key="{{item.slotKey}}"
+              data-index="{{exIdx}}"
+              bindbuttontap="onExerciseSlideTap"
+            >
+              <view class="exercise-card">
+                <view class="exercise-card-header">
+                  <view class="exercise-card-name-wrap" bindtap="onViewExerciseGuide" data-exercise-id="{{ex.id}}">
+                    <text class="exercise-card-name">{{ex.name}}</text>
+                    <view class="exercise-info-btn">
+                      <text class="exercise-info-icon">i</text>
+                    </view>
+                  </view>
+                  <text class="exercise-card-muscle">{{ex.muscle_group}}</text>
+                  <view class="exercise-card-delete" catchtap="onRemoveExercise" data-slot-key="{{item.slotKey}}" data-index="{{exIdx}}">×</view>
+                </view>
+                <view class="exercise-card-body">
+                  <view class="exercise-param">
+                    <text class="param-label">组数</text>
+                    <input class="param-input" type="number" value="{{ex.target_sets}}"
+                           bindinput="onUpdateExerciseParam" data-slot-key="{{item.slotKey}}" data-index="{{exIdx}}" data-field="target_sets" />
+                  </view>
+                  <view class="exercise-param">
+                    <text class="param-label">次数</text>
+                    <input class="param-input" type="number" value="{{ex.target_reps}}"
+                           bindinput="onUpdateExerciseParam" data-slot-key="{{item.slotKey}}" data-index="{{exIdx}}" data-field="target_reps" />
+                  </view>
+                  <view class="exercise-param">
+                    <text class="param-label">重量(kg)</text>
+                    <input class="param-input" type="digit" value="{{ex.initial_weight}}"
+                           bindinput="onUpdateExerciseParam" data-slot-key="{{item.slotKey}}" data-index="{{exIdx}}" data-field="initial_weight" />
+                  </view>
+                  <view class="exercise-param">
+                    <text class="param-label">休息(秒)</text>
+                    <input class="param-input" type="number" value="{{ex.rest_seconds}}"
+                           bindinput="onUpdateExerciseParam" data-slot-key="{{item.slotKey}}" data-index="{{exIdx}}" data-field="rest_seconds" />
+                  </view>
                 </view>
               </view>
-              <text class="exercise-card-muscle">{{ex.muscle_group}}</text>
-              <view class="exercise-card-delete" catchtap="onRemoveExercise" data-slot-key="{{item.slotKey}}" data-index="{{exIdx}}">×</view>
-            </view>
-            <view class="exercise-card-body">
-              <view class="exercise-param">
-                <text class="param-label">组数</text>
-                <input class="param-input" type="number" value="{{ex.target_sets}}"
-                       bindinput="onUpdateExerciseParam" data-slot-key="{{item.slotKey}}" data-index="{{exIdx}}" data-field="target_sets" />
-              </view>
-              <view class="exercise-param">
-                <text class="param-label">次数</text>
-                <input class="param-input" type="number" value="{{ex.target_reps}}"
-                       bindinput="onUpdateExerciseParam" data-slot-key="{{item.slotKey}}" data-index="{{exIdx}}" data-field="target_reps" />
-              </view>
-              <view class="exercise-param">
-                <text class="param-label">重量(kg)</text>
-                <input class="param-input" type="digit" value="{{ex.initial_weight}}"
-                       bindinput="onUpdateExerciseParam" data-slot-key="{{item.slotKey}}" data-index="{{exIdx}}" data-field="initial_weight" />
-              </view>
-              <view class="exercise-param">
-                <text class="param-label">休息(秒)</text>
-                <input class="param-input" type="number" value="{{ex.rest_seconds}}"
-                       bindinput="onUpdateExerciseParam" data-slot-key="{{item.slotKey}}" data-index="{{exIdx}}" data-field="rest_seconds" />
-              </view>
-            </view>
+            </mp-slideview>
           </view>
 
           <!-- 添加动作按钮 -->

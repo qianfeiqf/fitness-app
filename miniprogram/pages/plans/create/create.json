@@ -1,6 +1,7 @@
 {
   "navigationBarTitleText": "新建计划",
   "usingComponents": {
-    "exercise-guide-sheet": "../../../components/exercise-guide-sheet/exercise-guide-sheet"
+    "exercise-guide-sheet": "../../../components/exercise-guide-sheet/exercise-guide-sheet",
+    "mp-slideview": "weui-miniprogram/slideview/slideview"
   }
 }

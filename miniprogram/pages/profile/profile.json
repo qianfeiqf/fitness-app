@@ -5,7 +5,8 @@
     "training-float": "../../components/training-float/training-float",
     "login-sheet": "../../components/login-sheet/login-sheet",
     "recommend-sheet": "../../components/recommend-sheet/recommend-sheet",
-    "mp-icon": "weui-miniprogram/icon/icon"
+    "mp-icon": "weui-miniprogram/icon/icon",
+    "mp-slideview": "weui-miniprogram/slideview/slideview"
   },
   "navigationBarTitleText": "个人中心",
   "navigationStyle": "custom"

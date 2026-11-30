@@ -295,6 +295,12 @@
   margin-bottom: 24rpx;
 }
 
+.drawer-slide-wrap {
+  border-radius: 16rpx;
+  overflow: hidden;
+  margin-bottom: 12rpx;
+}
+
 .exercise-drawer-item {
   display: flex;
   align-items: center;
@@ -302,7 +308,7 @@
   padding: 20rpx 22rpx;
   background: #F7F8FA;
   border-radius: 16rpx;
-  margin-bottom: 12rpx;
+  margin-bottom: 0;
   border: 1rpx solid transparent;
 }
 
@@ -371,6 +377,24 @@
   background: rgba(7, 193, 96, 0.12);
   padding: 4rpx 14rpx;
   border-radius: 9999rpx;
+}
+
+.drawer-replace-btn {
+  height: 48rpx;
+  padding: 0 18rpx;
+  border-radius: 9999rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E2E5EA;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #333333;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drawer-replace-btn:active {
+  background: #ECEEF2;
 }
 
 .drawer-remove-btn {
@@ -464,6 +488,15 @@
 
 .confirm-sheet-btn.danger:active {
   opacity: 0.88;
+}
+
+.confirm-sheet-btn.danger-ghost {
+  background: #FFF2F2;
+  color: #FA5151;
+}
+
+.confirm-sheet-btn.danger-ghost:active {
+  background: #FFE5E5;
 }
 
 .confirm-sheet-btn.primary {
@@ -828,6 +861,11 @@
   font-size: 26rpx;
   color: #666666;
   line-height: 1.6;
+}
+
+.set-slide-wrap {
+  border-radius: 18rpx;
+  overflow: hidden;
 }
 
 .warmup-list {
@@ -1738,6 +1776,19 @@
 /* =====================
    动作替换/添加列表
    ===================== */
+.replace-section-title {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #888888;
+  margin: 6rpx 4rpx 14rpx;
+}
+
+.replace-empty {
+  text-align: center;
+  padding: 64rpx 0;
+  font-size: 26rpx;
+  color: #999999;
+}
 .alternative-list {
   margin-bottom: 32rpx;
   max-height: 400rpx;

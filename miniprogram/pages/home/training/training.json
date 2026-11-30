@@ -3,7 +3,8 @@
     "modal-sheet": "../../../components/modal-sheet/modal-sheet",
     "exercise-guide-sheet": "../../../components/exercise-guide-sheet/exercise-guide-sheet",
     "coach-tour": "../../../components/coach-tour/coach-tour",
-    "mp-icon": "weui-miniprogram/icon/icon"
+    "mp-icon": "weui-miniprogram/icon/icon",
+    "mp-slideview": "weui-miniprogram/slideview/slideview"
   },
   "navigationBarTitleText": "训练中心",
   "navigationStyle": "custom"

@@ -495,7 +495,9 @@ Page({
 
     const exRecords = completedSets.filter(s => s && s.exercise_id === exercise.exercise_id);
     const lastInSession = exRecords.length > 0 ? exRecords[exRecords.length - 1] : null;
-    const defaultRPE = doneCount === 0 ? 1 : (lastInSession && lastInSession.rpe ? (lastInSession.rpe - 1) : 1);
+    const fallbackRPE = doneCount === 0 ? 1 : (lastInSession && lastInSession.rpe ? (lastInSession.rpe - 1) : 1);
+    const exerciseRPE = typeof exercise.rpe === 'number' ? exercise.rpe : fallbackRPE;
+    const exerciseNote = typeof exercise.note === 'string' ? exercise.note : (lastInSession && lastInSession.note ? lastInSession.note : '');
 
     const activeRow = formalSets[activeIdx] || formalSets[formalSets.length - 1] || { weight: 0, reps: 10 };
     this.setData({
@@ -515,8 +517,8 @@ Page({
         actual_reps: activeRow.reps
       },
       currentSetIndex: activeIdx,
-      selectedRPE: defaultRPE,
-      setNote: '',
+      selectedRPE: exerciseRPE,
+      setNote: exerciseNote,
       freeAllDone: false,
       exerciseScrollIntoView: 'ex-chip-' + currentExerciseIndex
     }, () => {
@@ -1313,8 +1315,21 @@ Page({
    * 输入组备注
    */
   onSetNoteChange(e) {
-    this.setData({
-      setNote: e.detail.value
+    const val = e.detail.value || '';
+    const { exercises, currentExerciseIndex } = this.data;
+    const payload = { setNote: val };
+    if (exercises[currentExerciseIndex]) {
+      payload[`exercises[${currentExerciseIndex}].note`] = val;
+    }
+    this.setData(payload);
+  },
+
+  onSetNoteBlur() {
+    const { session, exercises } = this.data;
+    if (!session) return;
+    update('sessions', session.id, {
+      pending_exercises: exercises,
+      updated_at: Date.now()
     });
   },
 
@@ -2748,11 +2763,21 @@ Page({
    * 选择RPE
    */
   onSelectRPE(e) {
-    const value = e.currentTarget.dataset.value;
+    const rpeIdx = parseInt(e.currentTarget.dataset.value, 10);
+    if (Number.isNaN(rpeIdx)) return;
+    const { exercises, currentExerciseIndex, session } = this.data;
+    const nextExercises = exercises.map((ex, i) => i === currentExerciseIndex ? { ...ex, rpe: rpeIdx } : ex);
     this.setData({
-      selectedRPE: parseInt(value),
+      selectedRPE: rpeIdx,
+      exercises: nextExercises,
       showRPEPicker: false
     });
+    if (session) {
+      update('sessions', session.id, {
+        pending_exercises: nextExercises,
+        updated_at: Date.now()
+      });
+    }
   },
 
   /**

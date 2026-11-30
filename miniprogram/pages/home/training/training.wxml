@@ -264,31 +264,33 @@
           <text>+</text>
         </view>
 
-        <!-- 体感强度与组备注（直接外露，紧凑双行卡片） -->
-        <view class="set-feedback-card">
-          <view class="rpe-inline-row">
-            <text class="rpe-inline-label">体感</text>
-            <view class="rpe-inline-options">
-              <view
-                wx:for="{{rpeOptions}}"
-                wx:key="index"
-                class="rpe-inline-pill {{selectedRPE === index ? 'active' : ''}}"
-                bindtap="onSelectRPE"
-                data-value="{{index}}"
-              >
-                <text class="rpe-inline-text">{{item}}</text>
-              </view>
+      </block>
+
+      <!-- 体感强度与动作备注（热身组与正式组共用，按当前动作持久化） -->
+      <view class="set-feedback-card">
+        <view class="rpe-inline-row">
+          <text class="rpe-inline-label">体感</text>
+          <view class="rpe-inline-options">
+            <view
+              wx:for="{{rpeOptions}}"
+              wx:key="index"
+              class="rpe-inline-pill {{selectedRPE === index ? 'active' : ''}}"
+              bindtap="onSelectRPE"
+              data-value="{{index}}"
+            >
+              <text class="rpe-inline-text">{{item}}</text>
             </view>
           </view>
-          <input
-            class="note-inline-input"
-            type="text"
-            placeholder="备注体感、疼痛点或动作细节..."
-            value="{{setNote}}"
-            bindinput="onSetNoteChange"
-          />
         </view>
-      </block>
+        <input
+          class="note-inline-input"
+          type="text"
+          placeholder="备注体感、疼痛点或动作细节..."
+          value="{{setNote}}"
+          bindinput="onSetNoteChange"
+          bindblur="onSetNoteBlur"
+        />
+      </view>
     </scroll-view>
 
     <!-- 底部固定主操作栏 -->

@@ -207,7 +207,7 @@
         </view>
 
         <view class="warmup-add-btn" bindtap="onAddWarmupSet">
-          <text>+</text>
+          <text>+ 添加一组</text>
         </view>
       </block>
 
@@ -261,7 +261,7 @@
         </view>
 
         <view class="formal-add-btn" bindtap="onAddFormalSet">
-          <text>+</text>
+          <text>+ 添加一组</text>
         </view>
 
       </block>

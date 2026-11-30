@@ -981,12 +981,12 @@
 }
 
 .warmup-delete-btn {
-  width: 68rpx;
-  height: 68rpx;
+  width: 44rpx;
+  height: 44rpx;
   border-radius: 50%;
-  background: #F5F5F5;
-  color: #999999;
-  font-size: 34rpx;
+  background: transparent;
+  color: #C5C8CE;
+  font-size: 28rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -994,8 +994,8 @@
 }
 
 .warmup-delete-btn:active {
-  background: #EAEAEA;
-  color: #333333;
+  background: #ECEEF2;
+  color: #666666;
 }
 
 .warmup-add-btn {

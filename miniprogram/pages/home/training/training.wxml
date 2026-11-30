@@ -173,6 +173,14 @@
                   />
                   <text class="warmup-unit">次</text>
                 </view>
+                <view
+                  wx:if="{{warmupSets.length > 1}}"
+                  class="warmup-delete-btn"
+                  data-index="{{index}}"
+                  catchtap="onDeleteWarmupSet"
+                >
+                  <text>×</text>
+                </view>
               </view>
             </mp-slideview>
           </view>
@@ -218,6 +226,14 @@
                     bindblur="onFormalInputBlur"
                   />
                   <text class="warmup-unit">次</text>
+                </view>
+                <view
+                  wx:if="{{formalSets.length > 1}}"
+                  class="warmup-delete-btn"
+                  data-index="{{index}}"
+                  catchtap="onDeleteFormalSet"
+                >
+                  <text>×</text>
                 </view>
               </view>
             </mp-slideview>
@@ -392,7 +408,7 @@
     bind:cancel="onCloseExerciseListModal"
     bind:close="onCloseExerciseListModal"
   >
-    <scroll-view scroll-y class="exercise-drawer-list">
+    <scroll-view wx:if="{{showExerciseListModal}}" scroll-y class="exercise-drawer-list">
       <view wx:for="{{exercises}}" wx:key="index" class="drawer-slide-wrap">
         <mp-slideview
           buttons="{{drawerSlideButtons}}"
@@ -622,38 +638,86 @@
     </block>
   </modal-sheet>
 
-  <!-- 动作替换弹窗（优先推荐同发力模式替代，下方支持全动作库搜索与肌群筛选兜底） -->
+  <!-- 动作替换弹窗（优先推荐同发力模式替代，支持全动作库搜索与新建自定义动作） -->
   <modal-sheet
     visible="{{showReplaceModal}}"
-    tall="{{true}}"
-    title="{{replaceTargetName ? ('替换「' + replaceTargetName + '」') : '替换动作'}}"
-    description="优先推荐同发力模式替代，也可在全动作库中搜索"
-    showConfirm="{{false}}"
-    cancelText="取消"
-    bind:cancel="onCancelReplace"
+    tall="{{!customReplaceMode}}"
+    title="{{customReplaceMode ? '新建自定义动作' : (replaceTargetName ? ('替换「' + replaceTargetName + '」') : '替换动作')}}"
+    description="{{customReplaceMode ? '选择所属肌群后将自动存入动作库并替换当前动作' : '优先推荐同发力模式替代，也可搜索或新建自定义动作'}}"
+    showConfirm="{{customReplaceMode}}"
+    confirmText="保存并替换"
+    confirmDisabled="{{customReplaceMode && (!customReplaceName || !customReplaceMuscle)}}"
+    cancelText="{{customReplaceMode ? '返回' : '取消'}}"
+    bind:confirm="onConfirmCustomReplace"
+    bind:cancel="{{customReplaceMode ? 'onBackFromCustomReplace' : 'onCancelReplace'}}"
     bind:close="onCancelReplace"
   >
-    <view class="add-exercise-search">
-      <input
-        class="add-search-input"
-        type="text"
-        placeholder="搜索替换动作（中英文/别名/器械）..."
-        value="{{replaceSearch}}"
-        bindinput="onReplaceSearch"
-      />
-    </view>
-    <scroll-view scroll-x class="add-muscle-scroll" show-scrollbar="{{false}}">
-      <view class="add-muscle-list">
-        <view
-          wx:for="{{addMuscleGroups}}"
-          wx:key="*this"
-          class="add-muscle-chip {{selectedReplaceMuscle === item ? 'active' : ''}}"
-          bindtap="onSelectReplaceMuscle"
-          data-muscle="{{item}}"
-        >{{item}}</view>
+    <!-- 新建自定义替换动作表单 -->
+    <view wx:if="{{customReplaceMode}}" class="custom-add-form">
+      <view class="custom-form-group">
+        <text class="custom-form-label">动作名称</text>
+        <input
+          class="add-search-input"
+          type="text"
+          placeholder="请输入动作名称"
+          value="{{customReplaceName}}"
+          bindinput="onCustomReplaceNameInput"
+        />
       </view>
-    </scroll-view>
-    <scroll-view scroll-y class="add-exercise-list">
+      <view class="custom-form-group">
+        <text class="custom-form-label">所属肌群（必选）</text>
+        <view class="custom-muscle-grid">
+          <view
+            wx:for="{{customMuscleOptions}}"
+            wx:key="*this"
+            class="custom-muscle-pill {{customReplaceMuscle === item ? 'active' : ''}}"
+            data-muscle="{{item}}"
+            bindtap="onSelectCustomReplaceMuscle"
+          >{{item}}</view>
+        </view>
+      </view>
+      <view class="custom-form-group">
+        <text class="custom-form-label">常用器械（可选）</text>
+        <input
+          class="add-search-input"
+          type="text"
+          placeholder="例如：哑铃、龙门架、固定器械"
+          value="{{customReplaceEquipment}}"
+          bindinput="onCustomReplaceEquipmentInput"
+        />
+      </view>
+    </view>
+
+    <!-- 替换动作搜索与筛选列表 -->
+    <block wx:else>
+      <view class="add-exercise-search">
+        <input
+          class="add-search-input"
+          type="text"
+          placeholder="搜索替换动作，或输入自定义动作名..."
+          value="{{replaceSearch}}"
+          bindinput="onReplaceSearch"
+        />
+      </view>
+      <scroll-view scroll-x class="add-muscle-scroll" show-scrollbar="{{false}}">
+        <view class="add-muscle-list">
+          <view
+            wx:for="{{addMuscleGroups}}"
+            wx:key="*this"
+            class="add-muscle-chip {{selectedReplaceMuscle === item ? 'active' : ''}}"
+            bindtap="onSelectReplaceMuscle"
+            data-muscle="{{item}}"
+          >{{item}}</view>
+        </view>
+      </scroll-view>
+      <scroll-view scroll-y class="add-exercise-list">
+        <view wx:if="{{canReplaceCustomExercise}}" class="alternative-item custom-add-row" bindtap="onOpenCustomReplaceStep">
+          <view class="alt-info">
+            <text class="alt-name">+ 新建自定义动作「{{replaceSearch}}」</text>
+            <text class="alt-muscle">选择肌群后存入动作库并替换当前动作</text>
+          </view>
+          <text class="alt-arrow">›</text>
+        </view>
       <block wx:if="{{alternativeExercises.length > 0 && !replaceSearch && selectedReplaceMuscle === '全部'}}">
         <view class="replace-section-title">推荐替代（同发力模式）</view>
         <view
@@ -743,10 +807,11 @@
           <text class="alt-arrow">›</text>
         </view>
       </view>
-      <view wx:if="{{filteredReplaceExercises.length === 0}}" class="replace-empty">
+      <view wx:if="{{filteredReplaceExercises.length === 0 && !canReplaceCustomExercise}}" class="replace-empty">
         <text>未找到匹配动作</text>
       </view>
     </scroll-view>
+    </block>
   </modal-sheet>
 
   <!-- 动作要领与动图半屏抽屉（z-index: 1200，可叠加在添加/替换抽屉之上） -->

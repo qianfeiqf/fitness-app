@@ -50,7 +50,7 @@ Page({
     completedExerciseCount: 0,
     exerciseStatusList: [],
 
-    // 临时替换（优先同发力模式推荐 + 全动作库搜索筛选兜底）
+    // 临时替换（优先同发力模式推荐 + 全动作库搜索筛选 + 自定义动作兜底）
     showReplaceModal: false,
     alternativeExercises: [],
     replaceTargetIndex: -1,
@@ -58,10 +58,15 @@ Page({
     replaceSearch: '',
     selectedReplaceMuscle: '全部',
     filteredReplaceExercises: [],
+    canReplaceCustomExercise: false,
+    customReplaceMode: false,
+    customReplaceName: '',
+    customReplaceMuscle: '',
+    customReplaceEquipment: '',
 
     // 左滑按钮配置与长按快捷操作抽屉
     deleteSlideButtons: [{ type: 'warn', text: '删除' }],
-    drawerSlideButtons: [{ text: '替换' }, { type: 'warn', text: '移除' }],
+    drawerSlideButtons: [{ type: 'default', text: '替换' }, { type: 'warn', text: '移除' }],
     showExerciseActionModal: false,
     exerciseActionIndex: -1,
     exerciseActionTitle: '',
@@ -1642,7 +1647,7 @@ Page({
       .map(altId => findOne('exercises', { id: altId }))
       .filter(ex => ex && ex.id !== target.exercise_id);
     const preferredMuscle = detail.muscle_group || target.muscle_group || '';
-    const filteredReplaceExercises = this._filterReplaceExercises('', '全部', target.exercise_id, preferredMuscle);
+    const { list: filteredReplaceExercises } = this._filterReplaceExercises('', '全部', target.exercise_id, preferredMuscle);
 
     this.setData({
       showReplaceModal: true,
@@ -1652,6 +1657,11 @@ Page({
       selectedReplaceMuscle: '全部',
       alternativeExercises,
       filteredReplaceExercises,
+      canReplaceCustomExercise: false,
+      customReplaceMode: false,
+      customReplaceName: '',
+      customReplaceMuscle: '',
+      customReplaceEquipment: '',
       playingExerciseId: ''
     });
   },
@@ -1680,7 +1690,8 @@ Page({
         return aSame - bSame;
       });
     }
-    return list;
+    const exactMatch = kw && allExercises.some(ex => ex && ex.name && ex.name.toLowerCase() === kw);
+    return { list, canAddCustom: !!kw && !exactMatch };
   },
 
   onReplaceSearch(e) {
@@ -1688,10 +1699,11 @@ Page({
     const target = this.data.exercises[this.data.replaceTargetIndex];
     const excludeId = target ? target.exercise_id : '';
     const preferredMuscle = target ? target.muscle_group : '';
-    const filteredReplaceExercises = this._filterReplaceExercises(raw, this.data.selectedReplaceMuscle, excludeId, preferredMuscle);
+    const { list, canAddCustom } = this._filterReplaceExercises(raw, this.data.selectedReplaceMuscle, excludeId, preferredMuscle);
     this.setData({
       replaceSearch: raw,
-      filteredReplaceExercises
+      filteredReplaceExercises: list,
+      canReplaceCustomExercise: canAddCustom
     });
   },
 
@@ -1700,11 +1712,80 @@ Page({
     const target = this.data.exercises[this.data.replaceTargetIndex];
     const excludeId = target ? target.exercise_id : '';
     const preferredMuscle = target ? target.muscle_group : '';
-    const filteredReplaceExercises = this._filterReplaceExercises(this.data.replaceSearch, muscle, excludeId, preferredMuscle);
+    const { list, canAddCustom } = this._filterReplaceExercises(this.data.replaceSearch, muscle, excludeId, preferredMuscle);
     this.setData({
       selectedReplaceMuscle: muscle,
-      filteredReplaceExercises
+      filteredReplaceExercises: list,
+      canReplaceCustomExercise: canAddCustom
     });
+  },
+
+  onOpenCustomReplaceStep() {
+    const customName = (this.data.replaceSearch || '').trim();
+    if (!customName) return;
+    const target = this.data.exercises[this.data.replaceTargetIndex];
+    const fallbackMuscle = (this.data.selectedReplaceMuscle !== '全部' && this.data.selectedReplaceMuscle !== '自定义')
+      ? this.data.selectedReplaceMuscle
+      : (target && this.data.customMuscleOptions.includes(target.muscle_group) ? target.muscle_group : '');
+    this.setData({
+      customReplaceMode: true,
+      customReplaceName: customName,
+      customReplaceMuscle: fallbackMuscle,
+      customReplaceEquipment: ''
+    });
+  },
+
+  onBackFromCustomReplace() {
+    this.setData({ customReplaceMode: false });
+  },
+
+  onCustomReplaceNameInput(e) {
+    this.setData({ customReplaceName: e.detail.value || '' });
+  },
+
+  onSelectCustomReplaceMuscle(e) {
+    const muscle = e.currentTarget.dataset.muscle || '';
+    this.setData({ customReplaceMuscle: muscle });
+  },
+
+  onCustomReplaceEquipmentInput(e) {
+    this.setData({ customReplaceEquipment: e.detail.value || '' });
+  },
+
+  onConfirmCustomReplace() {
+    const name = (this.data.customReplaceName || '').trim();
+    const muscleGroup = this.data.customReplaceMuscle;
+    const equipment = (this.data.customReplaceEquipment || '').trim();
+    if (!name) {
+      wx.showToast({ title: '请输入动作名称', icon: 'none' });
+      return;
+    }
+    if (!muscleGroup) {
+      wx.showToast({ title: '请选择所属肌群', icon: 'none' });
+      return;
+    }
+
+    const allExercises = getCollection('exercises') || [];
+    const existing = allExercises.find(ex => ex && ex.name && ex.name.trim().toLowerCase() === name.toLowerCase());
+    let targetExercise = existing;
+    if (!targetExercise) {
+      targetExercise = {
+        id: 'cust_' + Date.now(),
+        name,
+        muscle_group: muscleGroup,
+        equipment,
+        is_system: false,
+        alternatives: [],
+        created_at: Date.now()
+      };
+      insert('exercises', targetExercise);
+      const app = getApp();
+      if (app && typeof app.startSync === 'function') {
+        app.startSync();
+      }
+    }
+
+    this._applyReplaceExercise(targetExercise);
   },
 
   /**
@@ -1713,9 +1794,13 @@ Page({
   onSelectAlternative(e) {
     const { exerciseId } = e.currentTarget.dataset;
     const exercise = findOne('exercises', { id: exerciseId });
+    if (!exercise) return;
+    this._applyReplaceExercise(exercise);
+  },
+
+  _applyReplaceExercise(exercise) {
     const { exercises, currentExerciseIndex, replaceTargetIndex, session } = this.data;
     const targetIdx = replaceTargetIndex >= 0 ? replaceTargetIndex : currentExerciseIndex;
-
     if (!exercise || !exercises[targetIdx]) return;
 
     const nextExercises = exercises.map((ex, i) => i === targetIdx ? {
@@ -1739,6 +1824,11 @@ Page({
       exercises: nextExercises,
       showReplaceModal: false,
       replaceTargetIndex: -1,
+      customReplaceMode: false,
+      customReplaceName: '',
+      customReplaceMuscle: '',
+      customReplaceEquipment: '',
+      canReplaceCustomExercise: false,
       playingExerciseId: ''
     });
 
@@ -1762,6 +1852,11 @@ Page({
     this.setData({
       showReplaceModal: false,
       replaceTargetIndex: -1,
+      customReplaceMode: false,
+      customReplaceName: '',
+      customReplaceMuscle: '',
+      customReplaceEquipment: '',
+      canReplaceCustomExercise: false,
       playingExerciseId: ''
     });
   },

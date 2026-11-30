@@ -266,10 +266,9 @@
 
       </block>
 
-      <!-- 体感强度与动作备注（热身组与正式组共用，按当前动作持久化） -->
+      <!-- 体感强度与动作备注（热身组与正式组共用，自动带入上次备注） -->
       <view class="set-feedback-card">
         <view class="rpe-inline-row">
-          <text class="rpe-inline-label">体感</text>
           <view class="rpe-inline-options">
             <view
               wx:for="{{rpeOptions}}"
@@ -282,17 +281,18 @@
             </view>
           </view>
         </view>
-        <input
-          class="note-inline-input"
-          type="text"
-          placeholder="备注体感、疼痛点或动作细节..."
-          value="{{setNote}}"
-          bindinput="onSetNoteChange"
-          bindblur="onSetNoteBlur"
-        />
-        <view wx:if="{{lastExerciseNote}}" class="last-note-hint">
-          <text class="last-note-label">上次备注：</text>
-          <text class="last-note-text">{{lastExerciseNote}}</text>
+        <view class="note-input-wrap">
+          <input
+            class="note-inline-input"
+            type="text"
+            placeholder="备注体感、疼痛点或动作细节..."
+            value="{{setNote}}"
+            bindinput="onSetNoteChange"
+            bindblur="onSetNoteBlur"
+          />
+          <view wx:if="{{setNote}}" class="note-clear-btn" catchtap="onClearSetNote">
+            <text>×</text>
+          </view>
         </view>
       </view>
     </scroll-view>

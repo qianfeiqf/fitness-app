@@ -38,7 +38,7 @@ Page({
 
     // RPE选择
     showRPEPicker: false,
-    rpeOptions: ['轻量', '中等', '吃力', '力竭'],
+    rpeOptions: ['轻量', '中等', '勉强', '失败'],
     selectedRPE: 1,
 
     // UI状态
@@ -498,8 +498,10 @@ Page({
     const lastInSession = exRecords.length > 0 ? exRecords[exRecords.length - 1] : null;
     const fallbackRPE = doneCount === 0 ? 1 : (lastInSession && lastInSession.rpe ? (lastInSession.rpe - 1) : 1);
     const exerciseRPE = typeof exercise.rpe === 'number' ? exercise.rpe : fallbackRPE;
-    const exerciseNote = typeof exercise.note === 'string' ? exercise.note : (lastInSession && lastInSession.note ? lastInSession.note : '');
     const lastExerciseNote = this._getLastExerciseNote(exercise.exercise_id, this.data.session ? this.data.session.id : null);
+    const exerciseNote = typeof exercise.note === 'string'
+      ? exercise.note
+      : ((lastInSession && lastInSession.note) ? lastInSession.note : lastExerciseNote);
 
     const activeRow = formalSets[activeIdx] || formalSets[formalSets.length - 1] || { weight: 0, reps: 10 };
     this.setData({
@@ -1389,6 +1391,17 @@ Page({
       pending_exercises: exercises,
       completed_sets: nextCompletedSets,
       updated_at: Date.now()
+    });
+  },
+
+  onClearSetNote() {
+    const { exercises, currentExerciseIndex } = this.data;
+    const payload = { setNote: '' };
+    if (exercises[currentExerciseIndex]) {
+      payload[`exercises[${currentExerciseIndex}].note`] = '';
+    }
+    this.setData(payload, () => {
+      this.onSetNoteBlur();
     });
   },
 

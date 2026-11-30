@@ -282,6 +282,7 @@
           </view>
         </view>
         <view class="note-input-wrap">
+          <view class="note-edit-icon"></view>
           <input
             class="note-inline-input"
             type="text"

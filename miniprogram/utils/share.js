@@ -1,6 +1,7 @@
 /**
  * 公共微信分享配置（转发给朋友 + 分享到朋友圈）
- * 统一使用官方 5:4 品牌封面图，避免微信自动截屏泄露当前用户的个人训练计划与数据
+ * - 转发给朋友：统一使用官方 5:4 品牌封面图，避免截屏泄露个人训练计划与数据
+ * - 分享到朋友圈：默认不传 imageUrl，由微信自动展示小程序官方正方形头像图标，避免裁切
  */
 
 const DEFAULT_TITLE = '训练记一记 · 记录每一次进步';
@@ -17,9 +18,11 @@ function buildShareAppMessage(options = {}) {
 
 function buildShareTimeline(options = {}) {
   const payload = {
-    title: options.title || DEFAULT_TITLE,
-    imageUrl: options.imageUrl || DEFAULT_IMAGE_URL
+    title: options.title || DEFAULT_TITLE
   };
+  if (options.imageUrl) {
+    payload.imageUrl = options.imageUrl;
+  }
   if (options.query) {
     payload.query = options.query;
   }

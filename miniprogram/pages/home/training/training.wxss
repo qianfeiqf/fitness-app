@@ -93,16 +93,15 @@
    顶部进度条
    ===================== */
 .progress-header {
-  padding: 24rpx 40rpx;
+  padding: 16rpx 40rpx 14rpx;
   background: #FFFFFF;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
 }
 
 .progress-info {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16rpx;
+  margin-bottom: 12rpx;
 }
 
 .progress-counter {
@@ -172,42 +171,43 @@
    ===================== */
 .exercise-scroll {
   flex-shrink: 0;
-  background: #F5F6F8;
-  border-top: 1rpx solid #EFEFEF;
-  border-bottom: 1rpx solid #EAEAEA;
-  padding: 16rpx 0;
+  background: #FAFAFB;
+  border-top: 1rpx solid #F2F2F2;
+  border-bottom: 1rpx solid #EFEFEF;
+  padding: 14rpx 0;
   white-space: nowrap;
   box-sizing: border-box;
 }
 
 .exercise-list {
   display: inline-flex;
-  align-items: stretch;
-  gap: 14rpx;
+  align-items: center;
+  gap: 12rpx;
   padding: 0 32rpx;
 }
 
 .exercise-chip {
   display: inline-flex;
   align-items: center;
-  gap: 12rpx;
-  padding: 14rpx 24rpx;
+  gap: 10rpx;
+  height: 60rpx;
+  padding: 0 22rpx;
   background: #FFFFFF;
-  border-radius: 16rpx;
-  border: 1rpx solid #E5E7EB;
-  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.03);
+  border-radius: 9999rpx;
+  border: 1rpx solid #EAECEF;
   flex-shrink: 0;
+  box-sizing: border-box;
 }
 
 .exercise-chip.current {
-  background-color: #07C160;
+  background-color: #1A1A1A;
   color: #FFFFFF;
-  border-color: #07C160;
-  box-shadow: 0 4rpx 12rpx rgba(7, 193, 96, 0.24);
+  border-color: #1A1A1A;
+  box-shadow: 0 4rpx 12rpx rgba(26, 26, 26, 0.14);
 }
 
 .exercise-chip.completed {
-  opacity: 0.65;
+  opacity: 0.6;
 }
 
 .exercise-chip.completed.current {
@@ -216,13 +216,13 @@
 
 .chip-content {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4rpx;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8rpx;
 }
 
 .chip-name {
-  font-size: 28rpx;
+  font-size: 26rpx;
   font-weight: 600;
   color: #1A1A1A;
   max-width: 240rpx;
@@ -233,12 +233,13 @@
 
 .chip-sets {
   font-size: 22rpx;
-  color: #888888;
+  color: #999999;
+  font-family: 'DIN Alternate', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 
 .chip-check {
-  font-size: 24rpx;
+  font-size: 22rpx;
   font-weight: 600;
 }
 
@@ -247,7 +248,7 @@
 }
 
 .chip-check.skip {
-  font-size: 22rpx;
+  font-size: 20rpx;
   color: #666666;
   background: #F0F0F0;
   padding: 2rpx 8rpx;
@@ -256,20 +257,20 @@
 
 .exercise-chip.current .chip-name {
   color: #FFFFFF;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .exercise-chip.current .chip-sets {
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .exercise-chip.current .chip-check.done {
-  color: #FFFFFF;
+  color: #07C160;
 }
 
 .exercise-chip.current .chip-check.skip {
   color: #FFFFFF;
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .exercise-chip:active {
@@ -277,10 +278,9 @@
 }
 
 .exercise-chip.add-chip {
-  border: 2rpx dashed #D0D5DD;
-  background: #FFFFFF;
-  box-shadow: none;
-  padding: 14rpx 24rpx;
+  border: 2rpx dashed #D8DCE3;
+  background: transparent;
+  padding: 0 22rpx;
 }
 
 .exercise-chip.add-chip .add-icon {
@@ -1116,14 +1116,15 @@
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 14rpx;
-  margin-bottom: 16rpx;
+  gap: 22rpx;
+  padding: 6rpx 0 4rpx;
+  margin-bottom: 24rpx;
 }
 
 .exercise-head-thumb {
-  width: 68rpx;
-  height: 68rpx;
-  border-radius: 14rpx;
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 20rpx;
   background: #F7F8FA;
   border: 1rpx solid #EFEFEF;
   overflow: hidden;
@@ -1140,49 +1141,62 @@
 }
 
 .exercise-head-placeholder {
-  width: 40rpx;
-  height: 40rpx;
+  width: 48rpx;
+  height: 48rpx;
 }
 
-.exercise-head-left {
+.exercise-head-main {
   flex: 1;
   min-width: 0;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 10rpx;
 }
 
 .exercise-head-title {
-  font-size: 30rpx;
+  font-size: 34rpx;
   font-weight: 700;
   color: #1A1A1A;
   line-height: 1.25;
-  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.exercise-head-tag {
-  height: 40rpx;
-  padding: 0 14rpx;
-  font-size: 20rpx;
-  flex-shrink: 0;
+.exercise-head-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  align-self: flex-start;
 }
 
-.exercise-head-right {
-  display: flex;
-  align-items: center;
-  gap: 6rpx;
-  flex-shrink: 0;
+.exercise-head-sub:active {
+  opacity: 0.65;
+}
+
+.exercise-head-muscle {
+  font-size: 24rpx;
+  color: #888888;
+  font-weight: 500;
+}
+
+.exercise-head-dot {
+  font-size: 24rpx;
+  color: #CCCCCC;
+}
+
+.exercise-head-guide {
+  font-size: 24rpx;
+  color: #555555;
+  font-weight: 500;
 }
 
 .exercise-more-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 56rpx;
-  height: 56rpx;
+  width: 64rpx;
+  height: 64rpx;
   border-radius: 50%;
   background: transparent;
   flex-shrink: 0;
@@ -1532,13 +1546,13 @@
    体感强度与组备注（紧凑外露卡片）
    ===================== */
 .set-feedback-card {
+  margin-top: 8rpx;
   margin-bottom: 24rpx;
-  padding: 20rpx 22rpx;
-  background: #F7F8FA;
-  border-radius: 18rpx;
+  padding: 22rpx 0 4rpx;
+  border-top: 1rpx solid #F2F3F5;
   display: flex;
   flex-direction: column;
-  gap: 16rpx;
+  gap: 18rpx;
 }
 
 .rpe-inline-row {
@@ -1550,8 +1564,8 @@
 
 .rpe-inline-label {
   font-size: 24rpx;
-  font-weight: 600;
-  color: #666666;
+  font-weight: 500;
+  color: #888888;
   flex-shrink: 0;
 }
 
@@ -1566,8 +1580,8 @@
   flex: 1;
   height: 56rpx;
   border-radius: 9999rpx;
-  background: #FFFFFF;
-  border: 1rpx solid #E8EAEE;
+  background: #F7F8FA;
+  border: 1rpx solid transparent;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1575,8 +1589,8 @@
 }
 
 .rpe-inline-pill.active {
-  background: #07C160;
-  border-color: #07C160;
+  background: #1A1A1A;
+  border-color: #1A1A1A;
 }
 
 .rpe-inline-text {
@@ -1592,11 +1606,11 @@
 
 .note-inline-input {
   width: 100%;
-  height: 70rpx;
-  background: #FFFFFF;
-  border: 1rpx solid #E8EAEE;
-  border-radius: 14rpx;
-  padding: 0 20rpx;
+  height: 74rpx;
+  background: #F7F8FA;
+  border: 1rpx solid transparent;
+  border-radius: 16rpx;
+  padding: 0 22rpx;
   font-size: 26rpx;
   color: #1A1A1A;
   box-sizing: border-box;

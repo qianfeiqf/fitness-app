@@ -50,7 +50,7 @@
       >
         <view class="chip-content">
           <text class="chip-name">{{item.exercise_name}}</text>
-          <text class="chip-sets">{{item.completed_sets}}/{{item.target_sets}}组</text>
+          <text class="chip-sets">{{item.completed_sets}}/{{item.target_sets}}</text>
         </view>
         <text wx:if="{{item.completed_sets >= item.target_sets}}" class="chip-check done">✓</text>
         <text wx:elif="{{item.skipped}}" class="chip-check skip">跳过</text>
@@ -58,7 +58,6 @@
       <view class="exercise-chip add-chip" bindtap="onAddExercise">
         <view class="chip-content">
           <text class="chip-name add-icon">+ 添加</text>
-          <text class="chip-sets">新动作</text>
         </view>
       </view>
     </view>
@@ -101,7 +100,7 @@
 
   <!-- 主训练区域：热身组与正式组双 Tab 平级切换 -->
   <view hidden="{{!currentExercise || freeAllDone}}" class="training-main">
-    <!-- 动作头部单行区块：静态缩略图 + 动作名/肌群 + 右侧要领与更多 -->
+    <!-- 动作头部区块：静态缩略图 + 舒展两行无胶囊信息 + 更多操作 -->
     <view class="exercise-header">
       <view class="exercise-head-thumb">
         <image
@@ -114,18 +113,16 @@
         />
         <view wx:else class="ex-thumb-placeholder exercise-head-placeholder"></view>
       </view>
-      <view class="exercise-head-left">
+      <view class="exercise-head-main">
         <text class="exercise-head-title">{{currentExercise.name}}</text>
-        <view class="tag tag-primary exercise-head-tag">{{currentExercise.muscle_group}}</view>
+        <view class="exercise-head-sub" bindtap="onViewCurrentExerciseDetail">
+          <text class="exercise-head-muscle">{{currentExercise.muscle_group}}</text>
+          <text class="exercise-head-dot">·</text>
+          <text class="exercise-head-guide">查看要领与历史 ›</text>
+        </view>
       </view>
-      <view class="exercise-head-right">
-        <view class="exercise-guide-btn" bindtap="onViewCurrentExerciseDetail">
-          <text class="exercise-guide-icon">i</text>
-          <text class="exercise-guide-text">要领·历史</text>
-        </view>
-        <view class="exercise-more-btn" bindtap="onOpenCurrentExerciseActions">
-          <view class="exercise-more-icon"></view>
-        </view>
+      <view class="exercise-more-btn" bindtap="onOpenCurrentExerciseActions">
+        <view class="exercise-more-icon"></view>
       </view>
     </view>
 

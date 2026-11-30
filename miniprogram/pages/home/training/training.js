@@ -38,7 +38,7 @@ Page({
 
     // RPE选择
     showRPEPicker: false,
-    rpeOptions: ['轻量', '中等', '勉强', '失败'],
+    rpeOptions: ['轻量', '中等', '勉强', '过重'],
     selectedRPE: 1,
 
     // UI状态

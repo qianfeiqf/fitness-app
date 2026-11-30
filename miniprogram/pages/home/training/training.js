@@ -823,10 +823,36 @@ Page({
     }
   },
 
+  _isActiveRestTriggerSet(recordId, completedSets = []) {
+    if (!this.data.isResting || !recordId) return false;
+    if (this.restTriggerSetId) {
+      return this.restTriggerSetId === recordId;
+    }
+    const last = completedSets.length > 0 ? completedSets[completedSets.length - 1] : null;
+    return !!(last && last.id === recordId);
+  },
+
+  _stopRestTimerAndReset() {
+    this.clearRestTimer();
+    this.restEndTime = null;
+    this.restTriggerSetId = null;
+    this._clearGlobalRestState();
+    if (this.data.isResting || this.data.restMinimized || this.data.restTimeLeft > 0) {
+      this.setData({
+        isResting: false,
+        restTimeLeft: 0,
+        restMinimized: false,
+        restCompleting: false
+      });
+    }
+  },
+
   _uncompleteFormalSetAt(idx) {
     const { formalSets, exercises, currentExerciseIndex, completedSets, session } = this.data;
     const row = formalSets[idx];
     if (!row || !row.completed || !session) return;
+
+    const shouldStopRest = this._isActiveRestTriggerSet(row.recordId, completedSets);
 
     if (row.recordId) {
       remove('session_sets', row.recordId);
@@ -847,12 +873,19 @@ Page({
       updated_at: Date.now()
     });
 
+    if (shouldStopRest) {
+      this._stopRestTimerAndReset();
+    }
+
     this.setData({
       exercises: nextExercises,
       completedSets: nextCompletedSets
     });
     this.setCurrentExercise();
-    wx.showToast({ title: `已取消第 ${idx + 1} 组`, icon: 'none' });
+    wx.showToast({
+      title: shouldStopRest ? `已取消第 ${idx + 1} 组，已停止休息` : `已取消第 ${idx + 1} 组`,
+      icon: 'none'
+    });
   },
 
   onAddFormalSet() {
@@ -901,6 +934,7 @@ Page({
 
     const doDelete = () => {
       const targetRow = formalSets[idx];
+      const shouldStopRest = targetRow.completed && this._isActiveRestTriggerSet(targetRow.recordId, completedSets);
       let nextCompletedSets = completedSets;
       if (targetRow.completed && targetRow.recordId) {
         remove('session_sets', targetRow.recordId);
@@ -920,6 +954,10 @@ Page({
         completed_sets: nextCompletedSets,
         updated_at: Date.now()
       });
+
+      if (shouldStopRest) {
+        this._stopRestTimerAndReset();
+      }
 
       this.setData({
         exercises: nextExercises,
@@ -1040,6 +1078,7 @@ Page({
     if (isWorkoutAllDone) {
       this.clearRestTimer();
       this.restEndTime = null;
+      this.restTriggerSetId = null;
       this._clearGlobalRestState();
       this.setData({
         completedSets: newCompletedSets,
@@ -1062,9 +1101,10 @@ Page({
       return;
     }
 
-    // 记录当前组间休息归属的动作，用于调整时长后按动作记忆
+    // 记录当前组间休息归属的动作与触发组，用于调整时长记忆及撤销精准停止倒计时
     this.restingExerciseId = currentExercise.exercise_id;
     this.restingPlanExerciseId = currentExercise.plan_exercise_id || null;
+    this.restTriggerSetId = setRecord.id;
 
     // 生成休息弹窗中的「下一组预告」
     let nextSetPreview = '';
@@ -1094,9 +1134,15 @@ Page({
       exerciseStatusList: statusList
     });
 
+    this.setCurrentExercise();
     this.saveSnapshot();
     this.restEndTime = Date.now() + restSeconds * 1000;
-    this._syncGlobalRestState({ restTimeTotal: restSeconds, nextSetPreview, restMinimized: false });
+    this._syncGlobalRestState({
+      restTimeTotal: restSeconds,
+      nextSetPreview,
+      restMinimized: false,
+      triggerSetId: setRecord.id
+    });
     this._startRestInterval();
     this.checkAndSave1RM(setRecord);
     UI.vibrateSuccess();
@@ -1357,6 +1403,7 @@ Page({
       restTimeTotal: overrides.restTimeTotal !== undefined ? overrides.restTimeTotal : restTimeTotal,
       nextSetPreview: overrides.nextSetPreview !== undefined ? overrides.nextSetPreview : nextSetPreview,
       restMinimized: overrides.restMinimized !== undefined ? overrides.restMinimized : restMinimized,
+      triggerSetId: overrides.triggerSetId !== undefined ? overrides.triggerSetId : (this.restTriggerSetId || null),
       notified: false
     };
   },
@@ -1383,6 +1430,7 @@ Page({
     const remaining = Math.ceil((activeRest.restEndTime - Date.now()) / 1000);
     if (remaining > 0) {
       this.restEndTime = activeRest.restEndTime;
+      this.restTriggerSetId = activeRest.triggerSetId || null;
       this.setData({
         isResting: true,
         restTimeLeft: remaining,
@@ -1424,6 +1472,7 @@ Page({
   onRestComplete() {
     this.clearRestTimer();
     this.restEndTime = null;
+    this.restTriggerSetId = null;
     this._clearGlobalRestState();
 
     audio.playCompleteSound();
@@ -1443,7 +1492,7 @@ Page({
   },
 
   /**
-   * 休息结束恢复训练 — 合并 setData 避免闪动
+   * 休息结束恢复训练 — 停留在用户当前浏览的动作，不强行跳回
    */
   _restoreFromRest() {
     this.setData({
@@ -1451,7 +1500,9 @@ Page({
       restTimeLeft: 0,
       restMinimized: false
     });
-    this.setCurrentExercise();
+    if (!this.data.currentExercise) {
+      this.setCurrentExercise();
+    }
   },
 
   /**
@@ -1631,11 +1682,7 @@ Page({
    * 打开指定索引动作的替换抽屉（同发力模式推荐 + 全动作库搜索筛选兜底）
    */
   _openReplaceModalForIndex(targetIndex) {
-    const { exercises, isResting } = this.data;
-    if (isResting) {
-      UI.showToast({ message: '休息中无法替换动作', icon: 'warning', context: this });
-      return;
-    }
+    const { exercises } = this.data;
     const target = exercises[targetIndex];
     if (!target) {
       UI.showError('数据异常', this);
@@ -1874,10 +1921,6 @@ Page({
   onLongPressExercise(e) {
     const idx = Number(e.currentTarget.dataset.index);
     if (Number.isNaN(idx)) return;
-    if (this.data.isResting) {
-      UI.showToast({ message: '休息中无法操作动作', icon: 'warning', context: this });
-      return;
-    }
     const target = this.data.exercises[idx];
     if (!target) return;
     const doneCount = target.completed_sets || 0;
@@ -1917,11 +1960,7 @@ Page({
    * 移除指定索引的动作（支持同步清理该动作已记录的组数据）
    */
   _removeExerciseAt(targetIndex) {
-    const { exercises, currentExerciseIndex, session, isFreeWorkout, completedSets, isResting } = this.data;
-    if (isResting) {
-      UI.showToast({ message: '休息中无法移除动作', icon: 'warning', context: this });
-      return;
-    }
+    const { exercises, currentExerciseIndex, session, isFreeWorkout, completedSets } = this.data;
     const target = exercises[targetIndex];
     if (!target || !session) return;
     if (!isFreeWorkout && exercises.length <= 1) {
@@ -1953,9 +1992,16 @@ Page({
       danger: true,
       onConfirm: () => {
         const removeIdSet = new Set(matchedSets.map(s => s.id));
+        const nextExercises = exercises.filter((_, i) => i !== targetIndex);
+        const shouldStopRest = this.data.isResting && (
+          nextExercises.length === 0 ||
+          matchedSets.some(s => this._isActiveRestTriggerSet(s.id, completedSets))
+        );
+        if (shouldStopRest) {
+          this._stopRestTimerAndReset();
+        }
         matchedSets.forEach(s => remove('session_sets', s.id));
         const nextCompletedSets = completedSets.filter(s => !removeIdSet.has(s.id));
-        const nextExercises = exercises.filter((_, i) => i !== targetIndex);
         let nextIdx = 0;
         if (nextExercises.length > 0) {
           if (targetIndex < currentExerciseIndex) {
@@ -2560,15 +2606,9 @@ Page({
    */
   onSelectExercise(e) {
     const { index } = e.currentTarget.dataset;
-    const { exercises, isResting } = this.data;
+    const { exercises } = this.data;
     const targetExercise = exercises[index];
     if (!targetExercise) return;
-
-    // 休息期间不允许切换动作
-    if (isResting) {
-      UI.showToast({ message: '请先完成休息', icon: 'warning', context: this });
-      return;
-    }
 
     // 允许切回已完成动作继续加组或减组
     this.setData({
@@ -2640,16 +2680,7 @@ Page({
 
   onTapExercise(e) {
     const { index } = e.currentTarget.dataset;
-    const { exercises, isResting } = this.data;
-
-    if (isResting) {
-      UI.showToast({
-        message: '休息中无法切换',
-        icon: 'warning',
-        context: this
-      });
-      return;
-    }
+    const { exercises } = this.data;
 
     const targetExercise = exercises[index];
     if (!targetExercise) return;

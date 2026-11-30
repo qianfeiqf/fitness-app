@@ -5,6 +5,7 @@
 const { find, findOne, insert, getCollection } = require('../../localdb/db.js');
 const { getBigThreeOverview, get1RMHistory } = require('../../services/rm.js');
 const { startPageTour, advancePageTour, skipPageTour } = require('../../utils/tour.js');
+const { buildShareAppMessage, buildShareTimeline } = require('../../utils/share.js');
 
 Page({
   data: {
@@ -955,5 +956,13 @@ Page({
     wx.navigateTo({
       url: '/pages/history/detail/detail?sessionId=' + sessionId
     });
+  },
+
+  onShareAppMessage() {
+    return buildShareAppMessage();
+  },
+
+  onShareTimeline() {
+    return buildShareTimeline();
   }
 });

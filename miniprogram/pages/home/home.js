@@ -7,6 +7,7 @@ const { calculateAndSave1RM, checkMilestone } = require('../../services/rm.js');
 const { calculateProgression } = require('../../services/progression.js');
 const { startPageTour, advancePageTour, skipPageTour } = require('../../utils/tour.js');
 const { requireLogin, handleLoginSuccess, handleLoginClose } = require('../../utils/auth.js');
+const { buildShareAppMessage, buildShareTimeline } = require('../../utils/share.js');
 
 Page({
   data: {
@@ -1339,5 +1340,13 @@ Page({
         url: '/pages/home/training/training?sessionId=' + session.id
       });
     });
+  },
+
+  onShareAppMessage() {
+    return buildShareAppMessage();
+  },
+
+  onShareTimeline() {
+    return buildShareTimeline();
   }
 });

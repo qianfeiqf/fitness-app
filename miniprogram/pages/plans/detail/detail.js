@@ -5,6 +5,7 @@
 
 const { findOne, find, update, remove } = require('../../../localdb/db.js');
 const { requireLogin, handleLoginSuccess, handleLoginClose } = require('../../../utils/auth.js');
+const { buildShareAppMessage, buildShareTimeline } = require('../../../utils/share.js');
 
 Page({
   data: {
@@ -360,5 +361,25 @@ Page({
    */
   onBack() {
     wx.navigateBack();
+  },
+
+  onShareAppMessage() {
+    if (this.data.isTemplate && this.data.templateId && this.data.plan) {
+      return buildShareAppMessage({
+        title: `${this.data.plan.name} · 经典训练计划推荐`,
+        path: `/pages/plans/detail/detail?templateId=${this.data.templateId}`
+      });
+    }
+    return buildShareAppMessage();
+  },
+
+  onShareTimeline() {
+    if (this.data.isTemplate && this.data.templateId && this.data.plan) {
+      return buildShareTimeline({
+        title: `${this.data.plan.name} · 经典训练计划推荐`,
+        query: `templateId=${this.data.templateId}`
+      });
+    }
+    return buildShareTimeline();
   }
 });

@@ -5,6 +5,7 @@
 const { find, findOne, insert, update, remove, getCollection, getPlanTemplatesSeedData, MUSCLE_SUB_GROUPS } = require('../../localdb/db.js');
 const { startPageTour, advancePageTour, skipPageTour } = require('../../utils/tour.js');
 const { requireLogin, handleLoginSuccess, handleLoginClose } = require('../../utils/auth.js');
+const { buildShareAppMessage, buildShareTimeline } = require('../../utils/share.js');
 
 Page({
   data: {
@@ -879,5 +880,18 @@ Page({
 
   onCloseRecommend() {
     this.setData({ showRecommendModal: false });
+  },
+
+  onShareAppMessage() {
+    return buildShareAppMessage({
+      title: '17 套经典训练计划 + 201 个动作库 · 训练记一记',
+      path: '/pages/plans/plans'
+    });
+  },
+
+  onShareTimeline() {
+    return buildShareTimeline({
+      title: '17 套经典训练计划 + 201 个动作库 · 训练记一记'
+    });
   }
 });

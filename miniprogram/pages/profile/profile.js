@@ -4,6 +4,7 @@
 
 const { findOne, update, getCollection } = require('../../localdb/db.js');
 const { requireLogin, handleLoginSuccess, handleLoginClose } = require('../../utils/auth.js');
+const { buildShareAppMessage, buildShareTimeline } = require('../../utils/share.js');
 
 Page({
   data: {
@@ -867,5 +868,13 @@ Page({
         }
       }
     });
+  },
+
+  onShareAppMessage() {
+    return buildShareAppMessage();
+  },
+
+  onShareTimeline() {
+    return buildShareTimeline();
   }
 });

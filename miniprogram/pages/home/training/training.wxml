@@ -297,17 +297,17 @@
         </view>
         <view
           wx:else
-          class="btn btn-primary btn-md btn-block"
+          class="btn btn-warmup-primary btn-md btn-block"
           bindtap="onFinishWarmup"
         >
           <text>开始正式组</text>
         </view>
       </block>
       <block wx:else>
-        <view wx:if="{{currentExercise.isDone}}" class="btn btn-primary btn-md btn-block" bindtap="onAddExtraSet">
+        <view wx:if="{{currentExercise.isDone}}" class="btn btn-warmup-primary btn-md btn-block" bindtap="onAddExtraSet">
           <text>+ 加练一组（第 {{currentExercise.target_sets + 1}} 组）</text>
         </view>
-        <view wx:else class="btn btn-primary btn-md btn-block" bindtap="onCompleteSet">
+        <view wx:else class="btn btn-warmup-primary btn-md btn-block" bindtap="onCompleteSet">
           <text>完成第 {{currentExercise.currentSetNumber}} 组</text>
         </view>
         <view wx:if="{{completedSets.length > 0}}" class="undo-last-btn" bindtap="onUndoLastSet">

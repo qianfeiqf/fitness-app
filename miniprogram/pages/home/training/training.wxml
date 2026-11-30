@@ -285,7 +285,7 @@
           <input
             class="note-inline-input"
             type="text"
-            placeholder="备注体感、疼痛点或动作细节..."
+            placeholder="备注（档位 / 体感等）"
             value="{{setNote}}"
             bindinput="onSetNoteChange"
             bindblur="onSetNoteBlur"

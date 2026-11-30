@@ -16,9 +16,13 @@
   <view class="progress-header">
     <view class="progress-info">
       <view class="progress-counter" bindtap="onOpenExerciseListModal">
-        <text class="counter-num">{{exercises.length > 0 ? (currentExerciseIndex < exercises.length ? currentExerciseIndex + 1 : exercises.length) : 0}}</text>
-        <text class="counter-sep">/</text>
-        <text class="counter-total">{{exercises.length}}</text>
+        <view class="counter-list-icon"></view>
+        <text class="counter-label">全部动作</text>
+        <view class="counter-ratio">
+          <text class="counter-num">{{exercises.length > 0 ? (currentExerciseIndex < exercises.length ? currentExerciseIndex + 1 : exercises.length) : 0}}</text>
+          <text class="counter-sep">/</text>
+          <text class="counter-total">{{exercises.length}}</text>
+        </view>
         <text class="counter-arrow">▾</text>
       </view>
       <view class="progress-right">

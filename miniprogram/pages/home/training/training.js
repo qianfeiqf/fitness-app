@@ -1916,11 +1916,9 @@ Page({
   },
 
   /**
-   * 长按顶部横向动作胶囊弹出操作菜单（替换 / 移除）
+   * 打开指定动作的操作抽屉（替换 / 跳过 / 移除）
    */
-  onLongPressExercise(e) {
-    const idx = Number(e.currentTarget.dataset.index);
-    if (Number.isNaN(idx)) return;
+  _openExerciseActionModal(idx) {
     const target = this.data.exercises[idx];
     if (!target) return;
     const doneCount = target.completed_sets || 0;
@@ -1929,8 +1927,24 @@ Page({
       showExerciseActionModal: true,
       exerciseActionIndex: idx,
       exerciseActionTitle: target.exercise_name || target.name || '操作动作',
-      exerciseActionDesc: doneCount > 0 ? ('已完成 ' + doneCount + '/' + totalSets + ' 组，可替换或移除') : ('计划 ' + totalSets + ' 组，可替换或移除')
+      exerciseActionDesc: doneCount > 0 ? ('已完成 ' + doneCount + '/' + totalSets + ' 组，可替换、跳过或移除') : ('计划 ' + totalSets + ' 组，可替换、跳过或移除')
     });
+  },
+
+  /**
+   * 点击动作头部右侧「···」按钮打开当前动作操作菜单
+   */
+  onOpenCurrentExerciseActions() {
+    this._openExerciseActionModal(this.data.currentExerciseIndex);
+  },
+
+  /**
+   * 长按顶部横向动作胶囊弹出操作菜单（替换 / 跳过 / 移除）
+   */
+  onLongPressExercise(e) {
+    const idx = Number(e.currentTarget.dataset.index);
+    if (Number.isNaN(idx)) return;
+    this._openExerciseActionModal(idx);
   },
 
   onCloseExerciseActionModal() {
@@ -1946,6 +1960,16 @@ Page({
     if (idx >= 0) {
       this._openReplaceModalForIndex(idx);
     }
+  },
+
+  onSkipFromActionModal() {
+    const idx = this.data.exerciseActionIndex;
+    this.setData({ showExerciseActionModal: false, exerciseActionIndex: -1 });
+    this.skipTargetIndex = idx >= 0 ? idx : this.data.currentExerciseIndex;
+    this.setData({
+      showSkipModal: true,
+      selectedSkipReason: -1
+    });
   },
 
   onRemoveFromActionModal() {
@@ -2036,6 +2060,7 @@ Page({
   },
 
   onSkipExercise() {
+    this.skipTargetIndex = this.data.currentExerciseIndex;
     this.setData({
       showSkipModal: true,
       selectedSkipReason: -1
@@ -2055,13 +2080,19 @@ Page({
    */
   onConfirmSkip() {
     const { exercises, currentExerciseIndex, session, selectedSkipReason, skipReasons } = this.data;
+    const targetIndex = (typeof this.skipTargetIndex === 'number' && this.skipTargetIndex >= 0 && this.skipTargetIndex < exercises.length)
+      ? this.skipTargetIndex
+      : currentExerciseIndex;
+    this.skipTargetIndex = -1;
 
     const reason = skipReasons[selectedSkipReason];
+    const target = exercises[targetIndex];
+    if (!target || !session) return;
 
-    // 标记当前动作已跳过
-    exercises[currentExerciseIndex].skipped = true;
-    exercises[currentExerciseIndex].completed_sets = exercises[currentExerciseIndex].target_sets;
-    exercises[currentExerciseIndex].skip_reason = reason;
+    // 标记目标动作已跳过
+    target.skipped = true;
+    target.completed_sets = target.target_sets;
+    target.skip_reason = reason;
 
     // 保存到 session
     update('sessions', session.id, {
@@ -2081,7 +2112,12 @@ Page({
       context: this
     });
 
-    // 移动到下一个动作
+    if (targetIndex !== currentExerciseIndex) {
+      this.calculateOverallProgress();
+      return;
+    }
+
+    // 若跳过的是当前动作，移动到下一个动作
     const nextIndex = currentExerciseIndex + 1;
     if (nextIndex >= exercises.length) {
       this.clearRestTimer();
@@ -2099,6 +2135,7 @@ Page({
    * 取消跳过
    */
   onCancelSkip() {
+    this.skipTargetIndex = -1;
     this.setData({
       showSkipModal: false,
       selectedSkipReason: -1

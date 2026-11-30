@@ -23,7 +23,6 @@
       </view>
       <view class="progress-right">
         <text class="training-duration">{{wxs.formatTime(trainingDuration)}}</text>
-        <text class="exercise-name" bindtap="onViewCurrentExerciseDetail">{{currentExercise ? currentExercise.name : (isFreeWorkout ? '自由训练' : '')}}</text>
       </view>
     </view>
     <view class="progress-bar-track">
@@ -102,17 +101,32 @@
 
   <!-- 主训练区域：热身组与正式组双 Tab 平级切换 -->
   <view hidden="{{!currentExercise || freeAllDone}}" class="training-main">
-    <!-- 动作肌群标签 + 要领入口 + 移除动作入口 -->
+    <!-- 动作头部区块：缩略图 + 动作名/肌群/要领 + 更多操作 -->
     <view class="exercise-header">
-      <view class="exercise-tags">
-        <view class="tag tag-primary">{{currentExercise.muscle_group}}</view>
-        <view class="exercise-guide-btn" bindtap="onViewCurrentExerciseDetail">
-          <text class="exercise-guide-icon">i</text>
-          <text class="exercise-guide-text">要领·历史</text>
+      <view class="exercise-head-thumb" bindtap="onViewCurrentExerciseDetail">
+        <image
+          wx:if="{{currentExercise.thumb_url && !thumbErrorMap[currentExercise.exercise_id]}}"
+          class="exercise-head-thumb-img"
+          src="{{currentExercise.thumb_url}}"
+          mode="aspectFit"
+          binderror="onThumbError"
+          data-exercise-id="{{currentExercise.exercise_id}}"
+        />
+        <view wx:else class="ex-thumb-placeholder exercise-head-placeholder"></view>
+        <view wx:if="{{currentExercise.gif_url}}" class="ex-thumb-play"></view>
+      </view>
+      <view class="exercise-head-main">
+        <text class="exercise-head-title" bindtap="onViewCurrentExerciseDetail">{{currentExercise.name}}</text>
+        <view class="exercise-tags">
+          <view class="tag tag-primary">{{currentExercise.muscle_group}}</view>
+          <view class="exercise-guide-btn" bindtap="onViewCurrentExerciseDetail">
+            <text class="exercise-guide-icon">i</text>
+            <text class="exercise-guide-text">要领·历史</text>
+          </view>
         </view>
       </view>
-      <view class="exercise-remove-btn" bindtap="onRemoveCurrentExercise">
-        <view class="exercise-remove-icon"></view>
+      <view class="exercise-more-btn" bindtap="onOpenCurrentExerciseActions">
+        <view class="exercise-more-icon"></view>
       </view>
     </view>
 
@@ -244,48 +258,29 @@
           <text>+</text>
         </view>
 
-        <!-- 更多操作折叠面板 -->
-        <view class="more-section">
-          <view class="more-toggle" bindtap="onToggleMoreActions">
-            <text class="more-toggle-text">{{showMoreActions ? '收起' : '更多选项'}}</text>
-            <text class="more-toggle-arrow {{showMoreActions ? 'open' : ''}}">▼</text>
-          </view>
-
-          <view wx:if="{{showMoreActions}}" class="more-panel">
-            <!-- RPE选择 -->
-            <view class="rpe-section">
-              <text class="rpe-label">自觉力竭程度</text>
-              <view class="rpe-options">
-                <view
-                  wx:for="{{rpeOptions}}"
-                  wx:key="index"
-                  class="rpe-option {{selectedRPE === index ? 'active' : ''}}"
-                  bindtap="onSelectRPE"
-                  data-value="{{index}}"
-                >
-                  <text class="rpe-value">{{item}}</text>
-                </view>
+        <!-- 体感强度与组备注（直接外露，紧凑双行卡片） -->
+        <view class="set-feedback-card">
+          <view class="rpe-inline-row">
+            <text class="rpe-inline-label">体感</text>
+            <view class="rpe-inline-options">
+              <view
+                wx:for="{{rpeOptions}}"
+                wx:key="index"
+                class="rpe-inline-pill {{selectedRPE === index ? 'active' : ''}}"
+                bindtap="onSelectRPE"
+                data-value="{{index}}"
+              >
+                <text class="rpe-inline-text">{{item}}</text>
               </view>
             </view>
-
-            <!-- 组备注 -->
-            <view class="note-section">
-              <text class="note-label">备注</text>
-              <input
-                class="note-input"
-                type="text"
-                placeholder="记录体感、疼痛点、动作感受等..."
-                value="{{setNote}}"
-                bindinput="onSetNoteChange"
-              />
-            </view>
-
-            <!-- 替换/跳过 -->
-            <view class="secondary-actions">
-              <view class="btn btn-secondary btn-sm" bindtap="onReplaceExercise">替换动作</view>
-              <view class="btn btn-secondary btn-sm" bindtap="onSkipExercise">跳过动作</view>
-            </view>
           </view>
+          <input
+            class="note-inline-input"
+            type="text"
+            placeholder="备注体感、疼痛点或动作细节..."
+            value="{{setNote}}"
+            bindinput="onSetNoteChange"
+          />
         </view>
       </block>
     </scroll-view>
@@ -353,7 +348,7 @@
     </view>
   </modal-sheet>
 
-  <!-- 长按动作快捷操作抽屉（替换 / 移除） -->
+  <!-- 动作快捷操作抽屉（替换 / 跳过 / 移除） -->
   <modal-sheet
     visible="{{showExerciseActionModal}}"
     title="{{exerciseActionTitle}}"
@@ -365,6 +360,9 @@
     <view class="confirm-sheet-actions">
       <view class="confirm-sheet-btn primary" bindtap="onReplaceFromActionModal">
         <text>替换动作</text>
+      </view>
+      <view class="confirm-sheet-btn secondary" bindtap="onSkipFromActionModal">
+        <text>跳过动作</text>
       </view>
       <view class="confirm-sheet-btn danger-ghost" bindtap="onRemoveFromActionModal">
         <text>移除动作</text>

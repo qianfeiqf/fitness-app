@@ -80,7 +80,7 @@ Page({
     let totalVolume = 0;
     let prCount = 0;
     allSets.forEach(set => {
-      totalVolume += (set.actual_weight || 0) * (set.actual_reps || 0);
+      totalVolume += (set.actual_weight || 0) * (set.weight_mode === 'single' ? 2 : 1) * (set.actual_reps || 0);
       if (set.is_pr) prCount++;
     });
 

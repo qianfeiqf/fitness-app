@@ -33,19 +33,20 @@ function formatSetsSummary(sets) {
   if (!Array.isArray(sets) || sets.length === 0) return '';
   const chunks = [];
   sets.forEach(s => {
+    const unit = s.unit || 'kg';
     const last = chunks[chunks.length - 1];
-    if (last && last.weightText === s.weightText && last.reps === s.reps) {
+    if (last && last.weightText === s.weightText && last.unit === unit && last.reps === s.reps) {
       last.count += 1;
     } else {
-      chunks.push({ weightText: s.weightText, reps: s.reps, count: 1 });
+      chunks.push({ weightText: s.weightText, unit, reps: s.reps, count: 1 });
     }
   });
   if (chunks.length === 1) {
     const c = chunks[0];
-    return c.count > 1 ? `${c.weightText}kg × ${c.reps} × ${c.count}组` : `${c.weightText}kg × ${c.reps}`;
+    return c.count > 1 ? `${c.weightText}${c.unit} × ${c.reps} × ${c.count}组` : `${c.weightText}${c.unit} × ${c.reps}`;
   }
   return chunks
-    .map(c => (c.count > 1 ? `${c.weightText}kg × ${c.reps} (${c.count}组)` : `${c.weightText}kg × ${c.reps}`))
+    .map(c => (c.count > 1 ? `${c.weightText}${c.unit} × ${c.reps} (${c.count}组)` : `${c.weightText}${c.unit} × ${c.reps}`))
     .join(' · ');
 }
 
@@ -183,6 +184,7 @@ Component({
           weight: w,
           reps: r,
           weightText: formatWeight(w),
+          unit: set.weight_mode === 'single' ? 'kg/边' : 'kg',
           est1RM: estimate1RM(w, r),
           completedAt: setTs
         });

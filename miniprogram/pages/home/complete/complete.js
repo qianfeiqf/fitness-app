@@ -112,7 +112,7 @@ Page({
     // 计算统计数据
     const completedSets = session.completed_sets || [];
     const totalVolume = completedSets.reduce((sum, set) => {
-      return sum + (set.actual_weight || 0) * (set.actual_reps || 0);
+      return sum + (set.actual_weight || 0) * (set.weight_mode === 'single' ? 2 : 1) * (set.actual_reps || 0);
     }, 0);
 
     // 计算时长

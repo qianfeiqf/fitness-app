@@ -239,7 +239,8 @@ Page({
         if (set.status === 'completed') {
           const exercise = findOne('exercises', { id: set.exercise_id });
           if (exercise && exercise.muscle_group) {
-            const volume = (set.actual_weight || 0) * (set.actual_reps || 0);
+            const weightMult = set.weight_mode === 'single' ? 2 : 1;
+            const volume = (set.actual_weight || 0) * weightMult * (set.actual_reps || 0);
             muscleVolumes[exercise.muscle_group] = (muscleVolumes[exercise.muscle_group] || 0) + volume;
           }
         }
@@ -404,7 +405,7 @@ Page({
       const sets = find('session_sets', { session_id: session.id });
       sets.forEach(set => {
         if (set.status === 'completed') {
-          totalVolume += (set.actual_weight || 0) * (set.actual_reps || 0);
+          totalVolume += (set.actual_weight || 0) * (set.weight_mode === 'single' ? 2 : 1) * (set.actual_reps || 0);
         }
       });
     });
@@ -456,7 +457,7 @@ Page({
         const sets = find('session_sets', { session_id: session.id });
         sets.forEach(set => {
           if (set.status === 'completed') {
-            segVolume += (set.actual_weight || 0) * (set.actual_reps || 0);
+            segVolume += (set.actual_weight || 0) * (set.weight_mode === 'single' ? 2 : 1) * (set.actual_reps || 0);
           }
         });
       });
@@ -833,7 +834,7 @@ Page({
       const sets = setsBySession[s.id] || s.completed_sets || [];
       let volume = 0;
       sets.forEach(set => {
-        volume += (Number(set.actual_weight) || 0) * (Number(set.actual_reps) || 0);
+        volume += (Number(set.actual_weight) || 0) * (set.weight_mode === 'single' ? 2 : 1) * (Number(set.actual_reps) || 0);
       });
 
       const durationMins = s.total_duration_seconds

@@ -964,8 +964,55 @@
   display: flex;
   flex-direction: column;
   gap: 16rpx;
-  margin-top: 8rpx;
+  margin-top: 4rpx;
   margin-bottom: 20rpx;
+}
+
+/* 重量口径极轻切换行 */
+.weight-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2rpx 4rpx 12rpx;
+}
+
+.weight-mode-hint {
+  font-size: 22rpx;
+  color: #999999;
+}
+
+.weight-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3rpx;
+  border-radius: 12rpx;
+  background: #F5F6F8;
+}
+
+.weight-mode-pill {
+  height: 40rpx;
+  padding: 0 18rpx;
+  border-radius: 9rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.weight-mode-pill.active {
+  background: #FFFFFF;
+  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.06);
+}
+
+.weight-mode-text {
+  font-size: 21rpx;
+  color: #888888;
+  font-weight: 400;
+}
+
+.weight-mode-pill.active .weight-mode-text {
+  color: #1A1A1A;
+  font-weight: 600;
 }
 
 .warmup-item {

@@ -72,7 +72,7 @@
       <view class="completed-group-sets">
         <view wx:for="{{item.sets}}" wx:for-item="set" wx:key="id" class="completed-set-row">
           <text class="completed-set-num">第{{set.set_number}}组</text>
-          <text class="completed-set-val">{{set.actual_weight}}kg × {{set.actual_reps}}次</text>
+          <text class="completed-set-val">{{set.actual_weight}}{{set.weight_mode === 'single' ? 'kg/边' : 'kg'}} × {{set.actual_reps}}次</text>
           <view wx:if="{{set.is_pr}}" class="pr-badge">PR</view>
         </view>
       </view>

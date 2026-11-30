@@ -75,6 +75,8 @@ Page({
     // 动作备注与上次备注只读提示
     setNote: '',
     lastExerciseNote: '',
+    // 当前动作重量口径（total: 总重 | single: 单边，按动作记忆）
+    weightMode: 'total',
 
     // 休息计时器状态
     restCompleting: false,
@@ -502,6 +504,10 @@ Page({
     const exerciseNote = typeof exercise.note === 'string'
       ? exercise.note
       : ((lastInSession && lastInSession.note) ? lastInSession.note : lastExerciseNote);
+    const weightModePrefs = wx.getStorageSync('exercise_weight_mode_prefs') || {};
+    const weightMode = (exercise.weight_mode === 'single' || exercise.weight_mode === 'total')
+      ? exercise.weight_mode
+      : (weightModePrefs[exercise.exercise_id] === 'single' ? 'single' : 'total');
 
     const activeRow = formalSets[activeIdx] || formalSets[formalSets.length - 1] || { weight: 0, reps: 10 };
     this.setData({
@@ -515,6 +521,7 @@ Page({
       currentExercise: {
         ...nextExercises[currentExerciseIndex],
         ...exerciseDetail,
+        weight_mode: weightMode,
         isDone,
         currentSetNumber: isDone ? formalSets.length : activeIdx + 1,
         actual_weight: activeRow.weight,
@@ -524,6 +531,7 @@ Page({
       selectedRPE: exerciseRPE,
       setNote: exerciseNote,
       lastExerciseNote,
+      weightMode,
       freeAllDone: false,
       exerciseScrollIntoView: 'ex-chip-' + currentExerciseIndex
     }, () => {
@@ -1019,6 +1027,7 @@ Page({
       set_number: idx + 1,
       target_weight: currentExercise.target_weight,
       actual_weight: actualWeight,
+      weight_mode: this.data.weightMode || 'total',
       target_reps: currentExercise.target_reps,
       actual_reps: actualReps,
       rpe: this.data.selectedRPE + 1,
@@ -1122,7 +1131,10 @@ Page({
       const w = nextRow ? nextRow.weight : (nextEx.target_weight || 0);
       const r = nextRow ? nextRow.reps : (nextEx.target_reps || 10);
       const totalS = nextExSets ? nextExSets.length : (nextEx.target_sets || 1);
-      nextSetPreview = `${nextEx.exercise_name || nextEx.name} 第${Math.min(newSetIndex + 1, totalS)}/${totalS}组 · ${w}kg×${r}`;
+      const weightModePrefs = wx.getStorageSync('exercise_weight_mode_prefs') || {};
+      const nextMode = nextEx.weight_mode || weightModePrefs[nextEx.exercise_id] || 'total';
+      const unit = nextMode === 'single' ? 'kg/边' : 'kg';
+      nextSetPreview = `${nextEx.exercise_name || nextEx.name} 第${Math.min(newSetIndex + 1, totalS)}/${totalS}组 · ${w}${unit}×${r}`;
     }
 
     this.setData({
@@ -1403,6 +1415,54 @@ Page({
     this.setData(payload, () => {
       this.onSetNoteBlur();
     });
+  },
+
+  /**
+   * 切换当前动作的重量口径（总重 / 单边），按动作持久化记忆并同步到本场已完成组
+   */
+  onSelectWeightMode(e) {
+    const mode = e.currentTarget.dataset.mode;
+    if (mode !== 'total' && mode !== 'single') return;
+    if (mode === this.data.weightMode) return;
+
+    const { exercises, currentExerciseIndex, session, completedSets } = this.data;
+    const curEx = exercises[currentExerciseIndex];
+    if (!curEx) return;
+
+    try {
+      const prefs = wx.getStorageSync('exercise_weight_mode_prefs') || {};
+      prefs[curEx.exercise_id] = mode;
+      wx.setStorageSync('exercise_weight_mode_prefs', prefs);
+    } catch (err) {
+      console.warn('保存动作重量口径偏好失败:', err);
+    }
+
+    const nextExercises = exercises.map((ex, i) => i === currentExerciseIndex ? { ...ex, weight_mode: mode } : ex);
+    let nextCompletedSets = completedSets;
+    if (Array.isArray(completedSets) && completedSets.length > 0) {
+      nextCompletedSets = completedSets.map(s => {
+        if (s && s.exercise_id === curEx.exercise_id) {
+          update('session_sets', s.id, { weight_mode: mode, updated_at: Date.now() });
+          return { ...s, weight_mode: mode };
+        }
+        return s;
+      });
+    }
+
+    this.setData({
+      weightMode: mode,
+      'currentExercise.weight_mode': mode,
+      exercises: nextExercises,
+      completedSets: nextCompletedSets
+    });
+
+    if (session) {
+      update('sessions', session.id, {
+        pending_exercises: nextExercises,
+        completed_sets: nextCompletedSets,
+        updated_at: Date.now()
+      });
+    }
   },
 
   /**

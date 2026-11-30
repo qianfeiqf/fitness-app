@@ -51,7 +51,7 @@ Page({
       const sets = find('session_sets', { session_id: session.id });
       sets.forEach(set => {
         if (set.status === 'completed') {
-          totalVolume += (set.actual_weight || 0) * (set.actual_reps || 0);
+          totalVolume += (set.actual_weight || 0) * (set.weight_mode === 'single' ? 2 : 1) * (set.actual_reps || 0);
         }
       });
     });
@@ -116,7 +116,7 @@ Page({
       let volume = 0;
       sets.forEach(set => {
         if (set.status === 'completed') {
-          volume += (set.actual_weight || 0) * (set.actual_reps || 0);
+          volume += (set.actual_weight || 0) * (set.weight_mode === 'single' ? 2 : 1) * (set.actual_reps || 0);
         }
       });
 

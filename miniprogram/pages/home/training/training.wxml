@@ -157,6 +157,27 @@
     </view>
 
     <scroll-view scroll-y class="training-scroll" show-scrollbar="{{false}}">
+      <!-- 重量口径极轻切换行（按动作自动记忆） -->
+      <view class="weight-mode-bar">
+        <text class="weight-mode-hint">{{weightMode === 'single' ? '单边重量 · 容量自动×2' : '总重量'}}</text>
+        <view class="weight-mode-switch">
+          <view
+            class="weight-mode-pill {{weightMode !== 'single' ? 'active' : ''}}"
+            data-mode="total"
+            bindtap="onSelectWeightMode"
+          >
+            <text class="weight-mode-text">总重</text>
+          </view>
+          <view
+            class="weight-mode-pill {{weightMode === 'single' ? 'active' : ''}}"
+            data-mode="single"
+            bindtap="onSelectWeightMode"
+          >
+            <text class="weight-mode-text">单边</text>
+          </view>
+        </view>
+      </view>
+
       <!-- 热身组平铺列表 -->
       <block wx:if="{{activeStage === 'warmup'}}">
         <view class="warmup-list">
@@ -181,7 +202,7 @@
                     bindinput="onWarmupWeightInput"
                     bindblur="onWarmupInputBlur"
                   />
-                  <text class="warmup-unit">kg</text>
+                  <text class="warmup-unit">{{weightMode === 'single' ? 'kg/边' : 'kg'}}</text>
                   <text class="warmup-sep">×</text>
                   <input
                     type="number"
@@ -235,7 +256,7 @@
                     bindinput="onFormalWeightInput"
                     bindblur="onFormalInputBlur"
                   />
-                  <text class="warmup-unit">kg</text>
+                  <text class="warmup-unit">{{weightMode === 'single' ? 'kg/边' : 'kg'}}</text>
                   <text class="warmup-sep">×</text>
                   <input
                     type="number"

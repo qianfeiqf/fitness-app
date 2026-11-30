@@ -6,7 +6,7 @@
   display: flex;
   flex-direction: column;
   padding-top: 100rpx; /* JS 动态覆盖 */
-  padding-bottom: calc(104rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -172,18 +172,75 @@
 .progress-right {
   display: flex;
   align-items: center;
-  gap: 16rpx;
+  gap: 12rpx;
 }
 
-.training-duration {
-  font-size: 28rpx;
-  font-weight: 600;
-  color: #FFFFFF;
-  background: #1A1A1A;
-  padding: 4rpx 16rpx;
+.timer-pause-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  height: 60rpx;
+  padding: 0 20rpx;
   border-radius: 9999rpx;
+  background: #1A1A1A;
+  color: #FFFFFF;
+  box-sizing: border-box;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.timer-pause-pill:active {
+  opacity: 0.85;
+}
+
+.timer-pause-pill.paused {
+  background: #F4F5F7;
+  border: 1rpx solid #E5E7EB;
+  color: #1A1A1A;
+}
+
+.timer-pill-icon {
+  width: 22rpx;
+  height: 22rpx;
+  flex-shrink: 0;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+
+.timer-pill-icon.icon-pause {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6v12M15 6v12'/%3E%3C/svg%3E");
+}
+
+.timer-pill-icon.icon-play {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231A1A1A'%3E%3Cpath d='M7 5.5v13l11-6.5-11-6.5z'/%3E%3C/svg%3E");
+}
+
+.timer-pill-text {
+  font-size: 26rpx;
+  font-weight: 600;
+  line-height: 1;
   font-family: 'DIN Alternate', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
+}
+
+.top-finish-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 60rpx;
+  padding: 0 26rpx;
+  border-radius: 9999rpx;
+  background: #07C160;
+  color: #FFFFFF;
+  font-size: 26rpx;
+  font-weight: 600;
+  box-sizing: border-box;
+  transition: opacity 0.15s ease;
+}
+
+.top-finish-pill:active {
+  opacity: 0.85;
 }
 
 .exercise-name {

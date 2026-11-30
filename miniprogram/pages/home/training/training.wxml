@@ -26,7 +26,13 @@
         <text class="counter-arrow">▾</text>
       </view>
       <view class="progress-right">
-        <text class="training-duration">{{wxs.formatTime(trainingDuration)}}</text>
+        <view class="timer-pause-pill {{isPaused ? 'paused' : ''}}" bindtap="{{isPaused ? 'onResumeTraining' : 'onPauseTraining'}}">
+          <view class="timer-pill-icon {{isPaused ? 'icon-play' : 'icon-pause'}}"></view>
+          <text class="timer-pill-text">{{isPaused ? '已暂停' : wxs.formatTime(trainingDuration)}}</text>
+        </view>
+        <view class="top-finish-pill" bindtap="onFinishTraining">
+          <text>完成</text>
+        </view>
       </view>
     </view>
     <view class="progress-bar-track">
@@ -317,17 +323,6 @@
     </view>
   </view>
 
-  <!-- 底部操作栏（统一圆润线性 SVG 图标 + 像素居中对齐） -->
-  <view wx:if="{{!freeAllDone}}" class="bottom-bar">
-    <view class="bottom-btn" bindtap="{{isPaused ? 'onResumeTraining' : 'onPauseTraining'}}">
-      <view class="bottom-svg-icon {{isPaused ? 'icon-play' : 'icon-pause'}}"></view>
-      <text class="bottom-label">{{isPaused ? '继续' : '暂停'}}</text>
-    </view>
-    <view class="bottom-btn finish" bindtap="onFinishTraining">
-      <view class="bottom-svg-icon icon-done"></view>
-      <text class="bottom-label">完成</text>
-    </view>
-  </view>
 
   <!-- 统一二次确认抽屉（替代原生 wx.showModal：移除动作 / 撤回上一组 / 删除组 / 放弃训练） -->
   <modal-sheet

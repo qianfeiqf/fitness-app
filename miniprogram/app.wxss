@@ -245,6 +245,36 @@ button.btn-primary[disabled] {
   font-size: 32rpx;
 }
 
+/* 防止全局 .btn 的 padding/height/border-radius 泄漏到 WeUI mp-slideview 滑动按钮容器 */
+.btn.weui-slideview__btn__wrp {
+  height: 100% !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  min-width: 120rpx;
+  box-sizing: border-box;
+}
+
+.weui-slideview__btn {
+  padding: 0 24rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+/* 防止全局 .btn 的 padding/height/border-radius 泄漏到 WeUI mp-slideview 滑动按钮容器 */
+.btn.weui-slideview__btn__wrp {
+  height: 100% !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  min-width: 120rpx;
+  box-sizing: border-box;
+}
+
+.weui-slideview__btn {
+  padding: 0 24rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
 /* =====================
    输入框 — WeUI 风格
    ===================== */

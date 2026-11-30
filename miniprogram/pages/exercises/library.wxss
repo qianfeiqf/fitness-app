@@ -2,9 +2,9 @@
 
 .page-library {
   min-height: 100vh;
-  background: #FFFFFF;
-  padding: 40rpx;
-  padding-top: calc(40rpx + env(safe-area-inset-top));
+  background: #F7F8FA;
+  padding: 32rpx;
+  padding-top: calc(32rpx + env(safe-area-inset-top));
   padding-bottom: 140rpx;
 }
 
@@ -71,8 +71,9 @@ mp-tabs {
   gap: 22rpx;
   padding: 24rpx 24rpx;
   background: #FFFFFF;
-  border: 1rpx solid #E5E5E5;
+  border: 2rpx solid transparent;
   border-radius: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.03);
   margin-bottom: 16rpx;
 }
 

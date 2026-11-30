@@ -112,51 +112,50 @@
 
 .cycle-add-pill {
   height: 52rpx;
-  padding: 0 22rpx;
-  border-radius: 9999rpx;
-  background: #FFFFFF;
+  padding: 0 8rpx;
+  background: transparent;
   color: #07C160;
   font-size: 24rpx;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.04);
 }
 
 .cycle-add-pill:active {
-  background: #F0FBF4;
+  opacity: 0.65;
 }
 
 .cycle-slots-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 14rpx;
+  gap: 12rpx;
 }
 
 .cycle-slot-pill {
   display: inline-flex;
   align-items: center;
-  gap: 10rpx;
-  height: 68rpx;
-  padding: 0 24rpx;
+  gap: 8rpx;
+  height: 62rpx;
+  padding: 0 22rpx;
   border-radius: 9999rpx;
-  background: #1A1A1A;
-  color: #FFFFFF;
+  background: #FFFFFF;
+  color: #1A1A1A;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.04);
 }
 
 .cycle-slot-text {
-  font-size: 26rpx;
+  font-size: 25rpx;
   font-weight: 600;
 }
 
 .cycle-slot-remove {
-  width: 34rpx;
-  height: 34rpx;
+  width: 32rpx;
+  height: 32rpx;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
-  color: #FFFFFF;
-  font-size: 24rpx;
+  background: #F2F3F5;
+  color: #888888;
+  font-size: 22rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -451,17 +450,22 @@
 }
 
 .exercise-card-delete {
-  width: 48rpx;
-  height: 48rpx;
-  background: #FFF2F2;
+  width: 44rpx;
+  height: 44rpx;
+  background: transparent;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 30rpx;
-  color: #FA5151;
+  font-size: 28rpx;
+  color: #C5C8CE;
   font-weight: 400;
   flex-shrink: 0;
+}
+
+.exercise-card-delete:active {
+  background: #ECEEF2;
+  color: #666666;
 }
 
 .exercise-card-body {
@@ -497,34 +501,33 @@
   box-sizing: border-box;
 }
 
-/* 添加动作按钮 */
+/* 添加动作轻文字按钮 */
 .add-exercise-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8rpx;
-  height: 82rpx;
-  background: #FFFFFF;
-  border: 2rpx dashed #DCE0E6;
-  border-radius: 20rpx;
-  margin-top: 8rpx;
+  gap: 6rpx;
+  height: 60rpx;
+  background: transparent;
+  border: none;
+  margin-top: 4rpx;
 }
 
 .add-exercise-btn:active {
-  background: #F4F5F7;
+  opacity: 0.6;
 }
 
 .add-icon {
-  font-size: 32rpx;
-  color: #07C160;
-  font-weight: 600;
+  font-size: 26rpx;
+  color: #888888;
+  font-weight: 500;
   line-height: 1;
 }
 
 .add-exercise-btn text:not(.add-icon) {
-  font-size: 26rpx;
-  color: #555555;
-  font-weight: 600;
+  font-size: 24rpx;
+  color: #888888;
+  font-weight: 500;
 }
 
 /* =====================

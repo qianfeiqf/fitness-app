@@ -1704,6 +1704,25 @@
   font-size: 24rpx;
 }
 
+.last-note-hint {
+  display: flex;
+  align-items: flex-start;
+  padding: 0 6rpx;
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: #888888;
+}
+
+.last-note-label {
+  flex-shrink: 0;
+  color: #999999;
+}
+
+.last-note-text {
+  flex: 1;
+  color: #666666;
+}
+
 /* =====================
    更多操作折叠面板
    ===================== */

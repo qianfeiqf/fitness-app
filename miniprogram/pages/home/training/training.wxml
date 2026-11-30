@@ -290,6 +290,10 @@
           bindinput="onSetNoteChange"
           bindblur="onSetNoteBlur"
         />
+        <view wx:if="{{lastExerciseNote}}" class="last-note-hint">
+          <text class="last-note-label">上次备注：</text>
+          <text class="last-note-text">{{lastExerciseNote}}</text>
+        </view>
       </view>
     </scroll-view>
 

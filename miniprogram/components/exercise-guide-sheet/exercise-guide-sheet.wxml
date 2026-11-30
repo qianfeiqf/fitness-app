@@ -109,6 +109,7 @@
                   </view>
                 </view>
                 <text class="ex-history-summary-line">{{item.setsSummary}}</text>
+                <text wx:if="{{item.note}}" class="ex-history-note">备注：{{item.note}}</text>
               </view>
             </block>
             <view wx:if="{{historyHasMore}}" class="ex-history-more" bindtap="onLoadMoreHistory">

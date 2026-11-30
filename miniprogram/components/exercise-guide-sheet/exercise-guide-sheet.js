@@ -165,10 +165,18 @@ Component({
             sessionId: sessId,
             timestamp: ts,
             planName: (sess && sess.plan_name) || '',
+            note: '',
+            noteTs: 0,
             sets: []
           };
         } else if (ts > groupMap[sessId].timestamp) {
           groupMap[sessId].timestamp = ts;
+        }
+        const setNoteText = set.note ? String(set.note).trim() : '';
+        const setTs = set.completed_at || set.created_at || 0;
+        if (setNoteText && (!groupMap[sessId].note || setTs >= groupMap[sessId].noteTs)) {
+          groupMap[sessId].note = setNoteText;
+          groupMap[sessId].noteTs = setTs;
         }
         groupMap[sessId].sets.push({
           setNumber: set.set_number || (groupMap[sessId].sets.length + 1),
@@ -176,7 +184,7 @@ Component({
           reps: r,
           weightText: formatWeight(w),
           est1RM: estimate1RM(w, r),
-          completedAt: set.completed_at || set.created_at || 0
+          completedAt: setTs
         });
       };
 
@@ -219,6 +227,12 @@ Component({
         if (sessionBest1RM > overallBest1RM) overallBest1RM = sessionBest1RM;
         if (sessionMaxWeight > overallMaxWeight) overallMaxWeight = sessionMaxWeight;
 
+        let sessionNote = g.note || '';
+        if (!sessionNote && sessionMap[g.sessionId] && Array.isArray(sessionMap[g.sessionId].pending_exercises)) {
+          const matchedEx = sessionMap[g.sessionId].pending_exercises.find(ex => isMatch(ex) && ex.note && String(ex.note).trim());
+          if (matchedEx) sessionNote = String(matchedEx.note).trim();
+        }
+
         return {
           sessionId: g.sessionId,
           year: getYearFromTs(g.timestamp),
@@ -228,7 +242,8 @@ Component({
           best1RM: formatWeight(sessionBest1RM),
           maxWeight: formatWeight(sessionMaxWeight),
           isPR,
-          setsSummary: formatSetsSummary(g.sets)
+          setsSummary: formatSetsSummary(g.sets),
+          note: sessionNote
         };
       });
 

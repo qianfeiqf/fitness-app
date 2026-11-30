@@ -72,8 +72,9 @@ Page({
     exerciseActionTitle: '',
     exerciseActionDesc: '',
 
-    // 组备注
+    // 动作备注与上次备注只读提示
     setNote: '',
+    lastExerciseNote: '',
 
     // 休息计时器状态
     restCompleting: false,
@@ -498,6 +499,7 @@ Page({
     const fallbackRPE = doneCount === 0 ? 1 : (lastInSession && lastInSession.rpe ? (lastInSession.rpe - 1) : 1);
     const exerciseRPE = typeof exercise.rpe === 'number' ? exercise.rpe : fallbackRPE;
     const exerciseNote = typeof exercise.note === 'string' ? exercise.note : (lastInSession && lastInSession.note ? lastInSession.note : '');
+    const lastExerciseNote = this._getLastExerciseNote(exercise.exercise_id, this.data.session ? this.data.session.id : null);
 
     const activeRow = formalSets[activeIdx] || formalSets[formalSets.length - 1] || { weight: 0, reps: 10 };
     this.setData({
@@ -519,6 +521,7 @@ Page({
       currentSetIndex: activeIdx,
       selectedRPE: exerciseRPE,
       setNote: exerciseNote,
+      lastExerciseNote,
       freeAllDone: false,
       exerciseScrollIntoView: 'ex-chip-' + currentExerciseIndex
     }, () => {
@@ -1151,6 +1154,44 @@ Page({
   },
 
   /**
+   * 获取某动作在过往历史训练中最近一次的非空备注（不含当前会话）
+   */
+  _getLastExerciseNote(exerciseId, currentSessionId) {
+    if (!exerciseId) return '';
+    const sessions = getCollection('sessions') || [];
+    const sessionMap = {};
+    sessions.forEach(s => { if (s && s.id) sessionMap[s.id] = s; });
+
+    const candidates = [];
+    const allSets = getCollection('session_sets') || [];
+    allSets.forEach(s => {
+      if (!s || s.exercise_id !== exerciseId || s.status !== 'completed') return;
+      if (currentSessionId && s.session_id === currentSessionId) return;
+      const sess = s.session_id ? sessionMap[s.session_id] : null;
+      if (sess && sess.status === 'aborted') return;
+      const noteText = s.note ? String(s.note).trim() : '';
+      if (noteText) {
+        candidates.push({ note: noteText, ts: s.completed_at || s.created_at || (sess && sess.completed_at) || 0 });
+      }
+    });
+
+    sessions.forEach(sess => {
+      if (!sess || sess.status === 'aborted' || (currentSessionId && sess.id === currentSessionId)) return;
+      const sessTs = sess.completed_at || sess.updated_at || sess.started_at || 0;
+      if (Array.isArray(sess.pending_exercises)) {
+        const matched = sess.pending_exercises.find(ex => ex && ex.exercise_id === exerciseId && ex.note && String(ex.note).trim());
+        if (matched) {
+          candidates.push({ note: String(matched.note).trim(), ts: sessTs });
+        }
+      }
+    });
+
+    if (candidates.length === 0) return '';
+    candidates.sort((a, b) => b.ts - a.ts);
+    return candidates[0].note;
+  },
+
+  /**
    * 获取某动作最近一次的训练记录（含上次同会话完成的组数）
    */
   getLastExerciseRecord(exerciseId) {
@@ -1325,10 +1366,28 @@ Page({
   },
 
   onSetNoteBlur() {
-    const { session, exercises } = this.data;
+    const { session, exercises, currentExerciseIndex, completedSets, setNote } = this.data;
     if (!session) return;
+    const trimmedNote = (setNote || '').trim();
+    const curEx = exercises[currentExerciseIndex];
+    let nextCompletedSets = completedSets;
+    if (curEx && Array.isArray(completedSets) && completedSets.length > 0) {
+      let changed = false;
+      nextCompletedSets = completedSets.map(s => {
+        if (s && s.exercise_id === curEx.exercise_id) {
+          changed = true;
+          update('session_sets', s.id, { note: trimmedNote, updated_at: Date.now() });
+          return { ...s, note: trimmedNote };
+        }
+        return s;
+      });
+      if (changed) {
+        this.setData({ completedSets: nextCompletedSets });
+      }
+    }
     update('sessions', session.id, {
       pending_exercises: exercises,
+      completed_sets: nextCompletedSets,
       updated_at: Date.now()
     });
   },

@@ -18,7 +18,7 @@
   background: #FFFFFF;
   border-radius: 28rpx 28rpx 0 0;
   padding: 20rpx 36rpx calc(32rpx + env(safe-area-inset-bottom));
-  max-height: 82vh;
+  height: 78vh;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -101,8 +101,8 @@
 
 .ex-guide-scroll {
   flex: 1;
+  height: 0;
   min-height: 0;
-  max-height: 54vh;
 }
 
 .ex-guide-gif-wrap {
@@ -335,11 +335,14 @@
 }
 
 .ex-history-empty {
-  padding: 72rpx 32rpx;
+  min-height: 100%;
+  padding: 48rpx 32rpx;
+  box-sizing: border-box;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 12rpx;
 }
 

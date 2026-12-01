@@ -674,18 +674,26 @@ Page({
         .filter(r => r.exercise_id === item.id && r.recorded_at >= startTime)
         .sort((a, b) => a.recorded_at - b.recorded_at);
 
-      // 按日期去重，保留每天的最高值
+      // 按日期去重，保留每天的最高值（并按当天 0 点对齐 X 轴）
       const dailyMax = {};
       records.forEach(r => {
         const dateKey = this.formatDateKey(r.recorded_at);
+        const d = new Date(r.recorded_at);
+        const dayTime = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
         if (!dailyMax[dateKey] || r.estimated_1rm > dailyMax[dateKey].value) {
-          dailyMax[dateKey] = { date: dateKey, value: r.estimated_1rm, time: r.recorded_at };
+          dailyMax[dateKey] = {
+            date: dateKey,
+            label: `${d.getMonth() + 1}/${d.getDate()}`,
+            value: r.estimated_1rm,
+            time: r.recorded_at,
+            dayTime
+          };
         }
       });
 
       return {
         ...item,
-        data: Object.values(dailyMax)
+        data: Object.values(dailyMax).sort((a, b) => a.dayTime - b.dayTime)
       };
     }).filter(d => d.data.length > 0);
 
@@ -697,28 +705,37 @@ Page({
       return;
     }
 
-    // 计算范围
+    // 计算数值与日期范围
     let minValue = Infinity, maxValue = -Infinity;
-    let minTime = Infinity, maxTime = -Infinity;
+    const dayMap = {};
 
     datasets.forEach(ds => {
       ds.data.forEach(d => {
         minValue = Math.min(minValue, d.value);
         maxValue = Math.max(maxValue, d.value);
-        minTime = Math.min(minTime, d.time);
-        maxTime = Math.max(maxTime, d.time);
+        dayMap[d.date] = { dayTime: d.dayTime, label: d.label };
       });
     });
 
-    // 留一些边距（至少留 1 防止所有值相等时除以零）
+    const uniqueDays = Object.values(dayMap).sort((a, b) => a.dayTime - b.dayTime);
+    const isSingleDay = uniqueDays.length === 1;
+    const minDayTime = uniqueDays[0].dayTime;
+    const maxDayTime = uniqueDays[uniqueDays.length - 1].dayTime;
+    const dayTimeRange = maxDayTime - minDayTime || 1;
+
+    // 留一些边距（所有值相等时给上下 10% 或至少 ±5kg 的呼吸空间）
     const valueRange = maxValue - minValue;
-    const valueMargin = Math.max(valueRange * 0.1, 0.5);
+    const valueMargin = valueRange > 0 ? Math.max(valueRange * 0.15, 2) : Math.max(maxValue * 0.15, 5);
     const yMin = Math.max(0, minValue - valueMargin);
     const yMax = maxValue + valueMargin;
 
-    const timeRange = maxTime - minTime || 1;
+    const getX = (dayTime) => {
+      if (isSingleDay) return padding.left + chartWidth / 2;
+      return padding.left + ((dayTime - minDayTime) / dayTimeRange) * chartWidth;
+    };
+    const getY = (val) => padding.top + ((yMax - val) / (yMax - yMin)) * chartHeight;
 
-    // 绘制网格线
+    // 绘制网格线与 Y 轴标签
     ctx.strokeStyle = 'rgba(0,0,0,0.06)';
     ctx.lineWidth = 1;
     const gridLines = 5;
@@ -729,7 +746,6 @@ Page({
       ctx.lineTo(padding.left + chartWidth, y);
       ctx.stroke();
 
-      // Y轴标签
       const value = yMax - (yMax - yMin) * (i / gridLines);
       ctx.fillStyle = '#999';
       ctx.font = '10px sans-serif';
@@ -737,50 +753,72 @@ Page({
       ctx.fillText(Math.round(value) + 'kg', padding.left - 8, y + 4);
     }
 
-    // 绘制 X 轴标签
-    const xLabels = 4;
-    for (let i = 0; i <= xLabels; i++) {
-      const x = padding.left + chartWidth * (i / xLabels);
-      const time = minTime + timeRange * (i / xLabels);
-      const date = new Date(time);
-      const label = `${date.getMonth() + 1}/${date.getDate()}`;
-
-      ctx.fillStyle = '#999';
-      ctx.font = '10px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(label, x, padding.top + chartHeight + 20);
+    // 绘制 X 轴标签（按实际不重复日期显示，避免同日刷屏）
+    ctx.fillStyle = '#999';
+    ctx.font = '10px sans-serif';
+    ctx.textAlign = 'center';
+    if (isSingleDay) {
+      ctx.fillText(uniqueDays[0].label, padding.left + chartWidth / 2, padding.top + chartHeight + 20);
+    } else if (uniqueDays.length <= 5) {
+      uniqueDays.forEach(d => {
+        ctx.fillText(d.label, getX(d.dayTime), padding.top + chartHeight + 20);
+      });
+    } else {
+      const xLabels = 4;
+      let prevLabel = '';
+      for (let i = 0; i <= xLabels; i++) {
+        const x = padding.left + chartWidth * (i / xLabels);
+        const time = minDayTime + dayTimeRange * (i / xLabels);
+        const date = new Date(time);
+        const label = `${date.getMonth() + 1}/${date.getDate()}`;
+        if (label !== prevLabel) {
+          ctx.fillText(label, x, padding.top + chartHeight + 20);
+          prevLabel = label;
+        }
+      }
     }
 
-    // 绘制折线
-    datasets.forEach(ds => {
-      if (ds.data.length < 2) return;
+    // 单日数据时顶部给一句轻提示
+    if (isSingleDay) {
+      ctx.fillStyle = '#AAAAAA';
+      ctx.font = '10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('记录更多日期的三大项后自动连成趋势线', padding.left + chartWidth / 2, 14);
+    }
 
-      ctx.strokeStyle = ds.color;
-      ctx.lineWidth = 2.5;
-      ctx.lineJoin = 'round';
-      ctx.lineCap = 'round';
+    // 绘制折线与数据点（单日单点也正常画点与数值）
+    datasets.forEach((ds, dsIdx) => {
+      if (ds.data.length >= 2) {
+        ctx.strokeStyle = ds.color;
+        ctx.lineWidth = 2.5;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
 
-      ctx.beginPath();
-      ds.data.forEach((point, idx) => {
-        const x = padding.left + ((point.time - minTime) / timeRange) * chartWidth;
-        const y = padding.top + ((yMax - point.value) / (yMax - yMin)) * chartHeight;
-
-        if (idx === 0) {
-          ctx.moveTo(x, y);
-        } else {
-          ctx.lineTo(x, y);
-        }
-      });
-      ctx.stroke();
+        ctx.beginPath();
+        ds.data.forEach((point, idx) => {
+          const x = getX(point.dayTime);
+          const y = getY(point.value);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
 
       // 绘制数据点
       ctx.fillStyle = ds.color;
+      const dotRadius = (isSingleDay || ds.data.length === 1) ? 4 : 3;
       ds.data.forEach(point => {
-        const x = padding.left + ((point.time - minTime) / timeRange) * chartWidth;
-        const y = padding.top + ((yMax - point.value) / (yMax - yMin)) * chartHeight;
+        const x = getX(point.dayTime);
+        const y = getY(point.value);
         ctx.beginPath();
-        ctx.arc(x, y, 3, 0, Math.PI * 2);
+        ctx.arc(x, y, dotRadius, 0, Math.PI * 2);
         ctx.fill();
+
+        if (isSingleDay) {
+          ctx.font = '11px sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(`${ds.name} ${Math.round(point.value)}kg`, x + 10, y + 4 + (dsIdx > 0 ? 0 : 0));
+        }
       });
     });
   },
